@@ -9,12 +9,12 @@ import numpy as np
 
 try:
     # when app.py uses this file
-    from Fuzzy.marlenes_part import energy_membership, time_membership, keyword_membership, keyword_fit, date_passes
+    from Fuzzy.marlenes_part import energy_membership, time_membership, keyword_fit, date_passes
     from Fuzzy.Samuels_Fuzzy_Functions import plan_trip, trip_score, BERN
     from Fuzzy.event_data import EVENTS, SAMPLE_USER, RATING_AGE
 except ImportError:
     # when this file is run on its own
-    from marlenes_part import energy_membership, time_membership, keyword_membership, keyword_fit, date_passes
+    from marlenes_part import energy_membership, time_membership, keyword_fit, date_passes
     from Samuels_Fuzzy_Functions import plan_trip, trip_score, BERN
     from event_data import EVENTS, SAMPLE_USER, RATING_AGE
 
@@ -166,48 +166,26 @@ def score_distance(event, u, trip):
     return trip_score(trip, energy_level, event)
 
 
-# Combining the fitting of membership functions and keywords separately
-def strict_and(mu):
-    """Product: every score has to be good, one 0 makes the result 0."""
-    return float(np.prod(np.asarray(mu, float)))
-
-
 def generous_or(mu):
     """1 - product of (1 - score): high as soon as one score is high."""
     return float(1 - np.prod(1 - np.asarray(mu, float)))
 
 
-<<<<<<< Updated upstream
 # Keywords: Marlene's -1..1 values are added up, so a missing keyword lowers the score
 # but can't make it 0 on its own (only if every keyword is missing and the importance is 10)
 def score_keywords(event, u, trip):
     if not u.get('keywords'):      # no keywords selected -> this criterion is left out
-=======
-# Keywords: generous OR. This is high as soon as one keyword of the event matches the user's needs
-def keyword_degree(event, keyword):
-    """How well the event matches one keyword (0-1).
-
-    The event's keywords are now a list (like checkboxes): 1 if it has the keyword, else 0.
-    TODO Replace this by Marlene's keyword_membership once it's linked.
-    """
-    return 1.0 if keyword in event['keywords'] else 0.0
-
-
-def score_keywords(event, u):
-    if not u.get('keywords'):
->>>>>>> Stashed changes
         return None
-    imp = u.get('keyword_importance', 5)
-    if imp <= 0:                   # importance 0 --> left out
+    imp = u.get('keyword_importance', DEFAULT_WEIGHT)
+    if imp <= 0:
         return None
-    beta = float(np.clip(imp / 10, 0, 1))   # slider 0-10 -> 0-1
+    beta = float(np.clip(imp / 10, 0, 1))
     total = sum(keyword_fit(1 if k in event['keywords'] else 0, beta) for k in u['keywords'])
-    fit = total / len(u['keywords'])        # average fit, -1..1
-    return 1 + (fit - beta) / 2             # all there -> 1, none there -> 1 - importance
+    fit = total / len(u['keywords'])
+    return 1 + (fit - beta) / 2
 
 
-# Strict-AND criteria. Every criterion has to be good. If one score is 0, the result is 0
-# (the date is not in here: it is a filter in rank())
+# All criteria that are scored (the date is not in here: it is a filter in rank()).
 SCORERS = {
     'money': score_money,
     'group size': score_group,
@@ -222,14 +200,35 @@ SCORERS = {
 # ---------------------------------------------------------------------------
 # Relevance of the events
 # ---------------------------------------------------------------------------
+DEFAULT_WEIGHT = 5   # importance for criteria like time
+
+def weight(name, u):
+    """Importance (0-10) of one criterion. It is used as the weight in the average."""
+    if name == 'keywords':
+        return u.get('keyword_importance', DEFAULT_WEIGHT)
+    key = {'money': 'money', 'group size': 'group', 'kids_ok': 'kids_ok', 'energy': 'energy'}.get(name)
+    if key and u.get(key):
+        return u[key]['importance']
+    return DEFAULT_WEIGHT
+
+
+def weighted_average(scores, weights):
+    """Calculated the weighted average. If importance == 0, criterion is ignored."""
+    if not scores:
+        return 1.0
+    if sum(weights) == 0:
+        return float(np.mean(scores))
+    return float(np.dot(scores, weights) / sum(weights))
+
 
 def relevance(event, u, trip=None):
-    """Relevance of one event for the user's wishes."""
+    """Relevance of one event for the user's wishes"""
     if trip is None:
         trip = trip_for(event, u)
     scores = {name: f(event, u, trip) for name, f in SCORERS.items()}
     scores = {k: v for k, v in scores.items() if v is not None}
-    return strict_and(list(scores.values())), scores
+    weights = [weight(k, u) for k in scores]
+    return weighted_average(list(scores.values()), weights), scores
 
 
 def rank(u, events=EVENTS):
