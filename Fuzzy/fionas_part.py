@@ -35,7 +35,7 @@ MONEY_SOFTNESS = 1.0 # how wide the slopes get at importance 0 (1.0 = as wide as
 
 
 def money_membership(max_money, importance, min_money=0, x=MONEY):
-    """Fuzzy set for 'how much I want to spend', on the grid x (in CHF).
+    """Fuzzy set for 'how much I want to spend' in CHF.
 
     max_money   upper end of the range
     min_money   lower end of the range (default 0)
@@ -89,7 +89,7 @@ KIDS_OK_SOFTNESS = 1.0
 def kids_ok_membership(min_age, importance, x=AGE):
     """Fuzzy set 'for a child of this age it's OK to attend the event'.
 
-    min_age     minimum age of the event (like a film rating: 0, 6, 18)
+    min_age     minimum age of the event (like a film rating: 0, 6, 18 etc.)
     importance  0-10: 10 = crisp step (rectangle), 0 = very soft ramp
     x           the age of the child
     """
@@ -185,7 +185,7 @@ def score_keywords(event, u, trip):
     return 1 + (fit - beta) / 2
 
 
-# All criteria that are scored (the date is not in here: it is a filter in rank()).
+# All criteria that are scored
 SCORERS = {
     'money': score_money,
     'group size': score_group,
