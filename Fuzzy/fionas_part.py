@@ -202,14 +202,17 @@ SCORERS = {
 # ---------------------------------------------------------------------------
 DEFAULT_WEIGHT = 5   # importance for criteria like time
 
-def weight(name, u):
-    """Importance (0-10) of one criterion. It is used as the weight in the average."""
+def weight(name, u, score):
+    """The importance (0-10) of one criterion is used as the weight in the average.
+    If the importance is 10 and the event doesn't fulfill the criterion, the weight is doubled (20)."""
     if name == 'keywords':
-        return u.get('keyword_importance', DEFAULT_WEIGHT)
-    key = {'money': 'money', 'group size': 'group', 'kids_ok': 'kids_ok', 'energy': 'energy'}.get(name)
-    if key and u.get(key):
-        return u[key]['importance']
-    return DEFAULT_WEIGHT
+        w = u.get('keyword_importance', DEFAULT_WEIGHT)
+    else:
+        key = {'money': 'money', 'group size': 'group', 'kids_ok': 'kids_ok', 'energy': 'energy'}.get(name)
+        w = u[key]['importance'] if key and u.get(key) else DEFAULT_WEIGHT
+    if w >= 10 and score == 0:
+        w = 2 * w
+    return w
 
 
 def weighted_average(scores, weights):
@@ -227,7 +230,7 @@ def relevance(event, u, trip=None):
         trip = trip_for(event, u)
     scores = {name: f(event, u, trip) for name, f in SCORERS.items()}
     scores = {k: v for k, v in scores.items() if v is not None}
-    weights = [weight(k, u) for k in scores]
+    weights = [weight(k, u, s) for k, s in scores.items()]
     return weighted_average(list(scores.values()), weights), scores
 
 
