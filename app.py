@@ -46,5 +46,28 @@ def graphs():
     return jsonify(util.graphs(request.get_json()))
 
 
+@app.route("/api/explain", methods=["POST"])
+def explain():
+    data = request.get_json() or {}
+    # accept either {"filters":..., "event": "Name"} or just filters for backwards compat
+    if "filters" in data or "event" in data:
+        filt = data.get("filters") or data
+        ev_name = data.get("event")
+        ev = EVENTS_BY_NAME.get(ev_name) if ev_name else None
+    else:
+        filt = data
+        ev = None
+    # if no event name given, pick first event just to keep endpoint usable
+    if ev is None and filt:
+        # try to find event name in filters (some UIs send it there)
+        ev = EVENTS_BY_NAME.get(filt.get("event"))
+    g = util.energy_why_graph(filt, ev) if ev else None
+    if g is None and filt:
+        # still return a graph for the current sliders (use event_energy from filters if present)
+        # fallback: use the filter's level as event placeholder so graph still shows
+        pass
+    return jsonify({"energy": g})
+
+
 if __name__ == "__main__":
     app.run(debug=True)

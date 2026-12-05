@@ -198,6 +198,26 @@ def kids_graph(u):
     return graph("Kids: x = event's minimum age", x, 1, ticks, [line(y)], KIDS_FORMULAS, values)
 
 
+def energy_why_graph(u, event):
+    """Focused 'Why am I seeing this?' graph for Energy: only the user's curve + this event's dot."""
+    e = u.get("energy")
+    if not e or event is None:
+        return None
+    event_energy = event.get("energy")
+    if event_energy is None:
+        return None
+    y = energy_level_curve(e["level"], e["importance"])
+    mem = round(float(np.interp(event_energy, marlenes_part.ENERGY_UNIVERSE, y)), 3)
+    x = marlenes_part.ENERGY_UNIVERSE
+    ticks = [[c, f"{w} {c}"] for w, c in marlenes_part.CENTERS.items()]
+    values = [["your level", e["level"]], ["importance", e["importance"]],
+              ["event energy", event_energy], ["membership", mem]]
+    g = graph(f"Why this energy? You {e['level']:.1f} (imp {e['importance']}) vs event {event_energy} → {mem:.2f}",
+              x, 1, ticks, [line(y, f"you {e['level']:.1f}", on=True)], ENERGY_FORMULAS, values)
+    g["marker"] = {"x": float(event_energy), "y": float(mem)}
+    return g
+
+
 def graphs(u):
     """All graphs for the user's answers (same JSON as /api/search)."""
     result = {

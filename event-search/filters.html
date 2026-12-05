@@ -551,9 +551,10 @@
           <ul class="ways" id="evWays"></ul>
         </section>
 
-        <section class="ev-section">
+        <section class="ev-section" id="evFitSection">
           <h2>How well it fits you</h2>
           <dl class="facts" id="evFit"></dl>
+          <div id="evExplain" class="graph" hidden style="margin-top:16px"></div>
         </section>
       </div>
 
@@ -806,11 +807,19 @@
     // the picked curves last, so they are on top
     const curves = [...g.lines].sort((a, b) => a.on - b.on).map(l =>
       `<polyline class="curve ${l.on ? "on" : ""}" points="${l.y.map((y, i) => px(g.x[i]) + "," + py(y)).join(" ")}"/>`);
+    const marker = g.marker ? (() => {
+      const mx = px(g.marker.x), my = py(g.marker.y);
+      return `<line class="marker" x1="${mx}" x2="${mx}" y1="${py(0)}" y2="${my}"/><line class="marker" x1="${left}" x2="${mx}" y1="${my}" y2="${my}" style="stroke-dasharray:2 4"/><circle class="dot" cx="${mx}" cy="${my}" r="5" fill="var(--warm)" stroke="#fff" stroke-width="1.5"/>` +
+             `<text class="mlabel" x="${mx}" y="${my - 8}">${Math.round(g.marker.y*100)}%</text>`;
+    })() : "";
 
     const box = $(key + "Graph");
-    box.innerHTML = `<div class="graph-title">${g.title}</div>
+    // for why-graph the container is passed directly (evExplain)
+    const target = box || document.getElementById(key);
+    const el = target || box;
+    el.innerHTML = `<div class="graph-title">${g.title}</div>
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.title}">
-        ${grid.join("")}${ticks.join("")}${curves.join("")}
+        ${grid.join("")}${ticks.join("")}${curves.join("")}${marker}
         <line class="cursor" y1="${top}" y2="${H - bottom}" visibility="hidden"/>
       </svg>
       ${g.formulas.map(formulaHtml).join("")}
@@ -818,9 +827,9 @@
       <p class="note">${g.values.map(([name, value]) => name + " = " + value).join(" · ")}</p>`;
 
     // hover: read the curves at that point
-    const title = box.querySelector(".graph-title");
-    const svg = box.querySelector("svg");
-    const cursor = box.querySelector(".cursor");
+    const title = el.querySelector(".graph-title");
+    const svg = el.querySelector("svg");
+    const cursor = el.querySelector(".cursor");
     svg.onpointermove = e => {
       const mouse = e.offsetX / svg.clientWidth * W;
       const raw = first + (mouse - left) / (W - left - right) * (last - first);
@@ -829,13 +838,44 @@
       cursor.setAttribute("x1", px(x));
       cursor.setAttribute("x2", px(x));
       cursor.setAttribute("visibility", "visible");
-      title.textContent = GRAPH_X[key](x) + ": "
+      title.textContent = (GRAPH_X[key] ? GRAPH_X[key](x) : g.title) + ": "
         + g.lines.filter(l => l.on).map(l => `${l.name} ${Math.round(l.y[i] * 100)}%`.trim()).join(" · ");
     };
     svg.onpointerleave = () => {
       cursor.setAttribute("visibility", "hidden");
       title.textContent = g.title;
     };
+  }
+  function drawWhyGraph(box, g) {
+    // re-use drawGraph but with container id "evExplain"
+    const prev = document.getElementById("evExplainGraph");
+    // draw into the provided box directly
+    const W = 420, H = 150, left = 40, right = 32, top = 8, bottom = 24;
+    const first = g.x[0], last = g.x[g.x.length - 1];
+    const px = x => left + (x - first) / (last - first) * (W - left - right);
+    const py = y => top + (1 - y) * (H - top - bottom);
+    const grid = [0, 0.5, 1].map(y => `<line class="grid" x1="${left}" x2="${W - right}" y1="${py(y)}" y2="${py(y)}"/><text x="${left - 6}" y="${py(y) + 4}" text-anchor="end">${y * 100}%</text>`);
+    const ticks = g.ticks.map(([x, text]) => `<text x="${px(x)}" y="${H - 6}" text-anchor="middle">${text}</text>`);
+    const curves = g.lines.map(l => `<polyline class="curve on" points="${l.y.map((y, i) => px(g.x[i]) + "," + py(y)).join(" ")}"/>`);
+    const m = g.marker;
+    const marker = m ? `<line class="marker" x1="${px(m.x)}" x2="${px(m.x)}" y1="${py(0)}" y2="${py(m.y)}"/><line class="marker" x1="${left}" x2="${px(m.x)}" y1="${py(m.y)}" y2="${py(m.y)}" style="stroke-dasharray:2 4"/><circle class="dot" cx="${px(m.x)}" cy="${py(m.y)}" r="6" fill="var(--warm)" stroke="#fff" stroke-width="1.5"/><text class="mlabel" x="${px(m.x)}" y="${py(m.y) - 9}">${Math.round(m.y*100)}%</text>` : "";
+    box.innerHTML = `<div class="graph-title">${g.title}</div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.title}">${grid.join("")}${ticks.join("")}${curves.join("")}${marker}<line class="cursor" y1="${top}" y2="${H - bottom}" visibility="hidden"/></svg>
+      ${g.formulas.map(formulaHtml).join("")}
+      <p class="note">${g.values.map(([n,v]) => n+" = "+v).join(" · ")}</p>`;
+    const title = box.querySelector(".graph-title");
+    const svg = box.querySelector("svg");
+    const cursor = box.querySelector(".cursor");
+    const key = "energy";
+    svg.onpointermove = e => {
+      const mouse = e.offsetX / svg.clientWidth * W;
+      const raw = first + (mouse - left) / (W - left - right) * (last - first);
+      const x = Math.min(last, Math.max(first, Math.round(raw / g.step) * g.step));
+      const i = Math.round((x - first) / (last - first) * (g.x.length - 1));
+      cursor.setAttribute("x1", px(x)); cursor.setAttribute("x2", px(x)); cursor.setAttribute("visibility","visible");
+      title.textContent = GRAPH_X[key](x) + ": " + g.lines.filter(l=>l.on).map(l=> `${l.name} ${Math.round(l.y[i]*100)}%`.trim()).join(" · ");
+    };
+    svg.onpointerleave = () => { cursor.setAttribute("visibility","hidden"); title.textContent = g.title; };
   }
 
   let graphRequest = 0;
@@ -911,8 +951,31 @@
   }
 
   let shown = null;   // the event on page 2 and how many tickets
+  let lastFilters = null;
+  async function toggleEnergyExplain() {
+    const box = $("evExplain");
+    if (!box.hidden) { box.hidden = true; return; }
+    if (!shown || !lastFilters) return;
+    box.hidden = false;
+    box.innerHTML = '<p class="note">Loading graph…</p>';
+    try {
+      const res = await fetch("/api/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filters: lastFilters, event: shown.ev.name }),
+      });
+      const data = await res.json();
+      const g = data.energy;
+      if (!g) { box.innerHTML = '<p class="note">No energy data.</p>'; return; }
+      drawWhyGraph(box, g);
+    } catch {
+      box.innerHTML = '<p class="note">Could not load graph (is the server running?).</p>';
+    }
+  }
   function showEvent(ev) {
     shown = { ev, count: Math.min(getFilters().group.size, ev.capacity) };   // start with the group size
+    $("evExplain").hidden = true;
+    $("evExplain").innerHTML = "";
 
     $("evTags").textContent = ev.keywords.join(" · ");
     $("evName").textContent = ev.name;
@@ -939,6 +1002,25 @@
 
     facts("evFit", [["Match", Math.round(ev.score * 100) + "%"],
                     ...Object.entries(ev.scores).map(([k, v]) => [SCORE_LABEL[k] || k, Math.round(v * 100) + "%"])]);
+    // make Energy clickable -> focused why-graph
+    for (const dt of document.querySelectorAll("#evFit dt")) {
+      if (dt.textContent.trim() === "Energy") {
+        const dd = dt.nextElementSibling;
+        dt.style.cursor = "pointer";
+        dt.style.textDecoration = "underline dotted";
+        dt.title = "Click to see why this energy score";
+        dt.setAttribute("role", "button");
+        dt.setAttribute("tabindex", "0");
+        dt.addEventListener("click", toggleEnergyExplain);
+        dt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleEnergyExplain(); }});
+        if (dd) {
+          dd.style.cursor = "pointer";
+          dd.title = "Click to see why this energy score";
+          dd.addEventListener("click", toggleEnergyExplain);
+        }
+        break;
+      }
+    }
 
     $("evNote").textContent = "";
     drawTickets();
@@ -1008,6 +1090,7 @@
 
   async function search() {
     const filters = getFilters();
+    lastFilters = filters;
     const out = $("output");
     $("filtersPage").hidden = true;
     $("resultsPage").hidden = false;
