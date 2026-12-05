@@ -38,6 +38,7 @@
   }
 
   main { width: 100%; max-width: 420px; }
+  main.wide { max-width: 960px; }   /* the event page, like a ticket shop */
 
   section { margin-bottom: 40px; }
 
@@ -96,13 +97,18 @@
   .slider input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--text); outline-offset: 2px; }
   .slider input:focus-visible::-moz-range-thumb { outline: 2px solid var(--text); outline-offset: 2px; }
 
-  .ends {
-    display: flex;
-    justify-content: space-between;
-    color: var(--muted);
+  /* word above the slider's handle */
+  .with-word { margin-top: 40px; }
+  .word {
+    position: absolute;
+    bottom: 100%;
+    left: calc(10px + (100% - 20px) * var(--p));   /* --p: 0 = left end, 1 = right end */
+    transform: translateX(-50%);
+    white-space: nowrap;
     font-size: 14px;
-    margin-top: 8px;
   }
+  .word::first-letter { text-transform: uppercase; }
+  @media (max-width: 520px) { .word { transform: translateX(calc(-100% * var(--p))); } }   /* stay on screen */
 
   /* starting from */
   .from { display: flex; gap: 8px; }
@@ -120,17 +126,7 @@
   .note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
 
   /* results */
-  .sort { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-  .sort button {
-    font: inherit; font-size: 14px;
-    padding: 6px 12px;
-    border: 1px solid var(--track); border-radius: 999px;
-    background: none; color: var(--text);
-    cursor: pointer;
-  }
-  .sort button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-  .results { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .results { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 12px; }
   .card {
     display: flex; gap: 14px;
     padding: 14px;
@@ -146,24 +142,54 @@
   }
   .date-tile strong { font-size: 22px; line-height: 1.1; color: var(--text); }
   .card-body { flex: 1; min-width: 0; }
-  .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .price { font-size: 22px; font-weight: 700; }
-  .match {
-    flex: none;
-    font-size: 13px; font-weight: 600;
-    padding: 2px 8px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--accent);
-  }
-  .price-note { color: var(--muted); font-size: 13px; }
   .name { font-size: 17px; font-weight: 600; margin: 8px 0 2px; }
   .meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
-  .meta b { color: var(--text); font-weight: 600; }
-  .weak-points { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  button.card { width: 100%; font: inherit; color: inherit; background: none; text-align: left; cursor: pointer; }
+  button.card:hover { border-color: var(--accent); }
+  button.card .name { margin: 4px 0 2px; }
 
+  .group h3 { font-size: 16px; margin: 24px 0 0; }
   .ruled-out { margin-top: 24px; color: var(--muted); }
   .ruled-out summary { cursor: pointer; font-size: 14px; }
   .ruled-out .card { opacity: 0.6; }
   .ruled-out .results { margin-top: 12px; }
+
+  /* event page */
+  .ev-layout {
+    display: grid; grid-template-columns: 1fr 320px; gap: 0 24px; align-items: start; margin-top: 16px;
+    grid-template-areas: "hero buy" "more buy";
+  }
+  .ev-hero { grid-area: hero; }
+  .ev-buy { grid-area: buy; }
+  .ev-more { grid-area: more; }
+  /* phone: one column, tickets right after the name like in a ticket shop */
+  @media (max-width: 760px) {
+    .ev-layout { grid-template-columns: 1fr; grid-template-areas: "hero" "buy" "more"; }
+    .ev-buy { margin-top: 16px; position: static; }
+  }
+  .ev-hero { background: var(--field); border-radius: 12px; padding: 28px; }
+  .ev-hero h1 { font-size: 32px; line-height: 1.15; margin: 0 0 16px; }
+  .ev-date { color: var(--accent); font-size: 19px; font-weight: 600; margin: 0 0 12px; }
+  .ev-tags { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+  .ev-section { margin-top: 32px; }
+  .ev-section h2 { margin-bottom: 12px; }
+  .ways { list-style: none; padding: 0; margin: 0; }
+  .ways li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--track); }
+  .ways small { color: var(--muted); }
+
+  .ev-buy { border: 1px solid var(--track); border-radius: 12px; padding: 20px; position: sticky; top: 16px; }
+  .ev-buy h2 { margin-bottom: 16px; }
+  .ticket-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .stepper { display: flex; align-items: center; border: 1px solid var(--track); border-radius: 8px; }
+  .stepper button { width: 36px; height: 36px; border: none; background: none; color: var(--text); font-size: 20px; cursor: pointer; }
+  .stepper button:disabled { opacity: 0.3; cursor: default; }
+  .stepper output { width: 32px; text-align: center; font-variant-numeric: tabular-nums; }
+  .ev-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px;
+              margin: 16px 0; padding-top: 16px; border-top: 1px solid var(--track); }
+  .ev-buy .note { margin-top: 12px; }
 
   /* buttons */
   .search {
@@ -224,15 +250,39 @@
   .times label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
   .times input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
 
-  /* importance sliders */
-  .importance { margin-top: 20px; }
-  .imp-head {
-    display: flex;
-    justify-content: space-between;
-    color: var(--muted);
-    font-size: 14px;
-    margin-bottom: 4px;
+  /* how much does it matter: four choices in a row */
+  .matters { border: none; padding: 0; margin: 20px 0 0; }
+  .matters legend { color: var(--muted); font-size: 14px; padding: 0; margin-bottom: 8px; }
+  .matters { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .matters legend { grid-column: 1 / -1; }
+  .matters label { cursor: pointer; }
+  .matters input { position: absolute; opacity: 0; }
+  .matters span {
+    display: flex; align-items: center; justify-content: center; height: 100%; box-sizing: border-box;
+    padding: 8px 4px; font-size: 13px; text-align: center;
+    border: 1px solid var(--track); margin-left: -1px;
   }
+  .matters label:nth-of-type(1) span { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .matters label:nth-of-type(4) span { border-radius: 0 8px 8px 0; }
+  .matters input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .matters input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* membership graphs */
+  .graphs { margin-top: 24px; }
+  .graphs summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+  .graph { margin-top: 16px; }
+  .formula { font-size: 14px; margin-top: 10px; padding-bottom: 4px; overflow: auto hidden; }
+  .formula mtd { text-align: left; padding: 2px 8px; }
+  .graph-title { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+  .graph svg { display: block; width: 100%; }
+  .graph text { fill: var(--muted); font-size: 12px; }
+  .graph .grid { stroke: var(--track); }
+  .graph .curve { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.6; }
+  .graph .curve.on { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; opacity: 1; }
+  .graph .cursor { stroke: var(--muted); }
+  .graph table { margin-top: 12px; border-collapse: collapse; font-size: 13px; }
+  .graph th, .graph td { padding: 4px 12px 4px 0; text-align: left; vertical-align: top; }
+  .graph th { color: var(--muted); font-weight: 400; }
 
   /* calendar */
   .cal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 8px; }
@@ -266,7 +316,6 @@
   .cal-day:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
   .cal-day:disabled { color: var(--muted); opacity: 0.5; cursor: default; }
   .cal-day:disabled::before { box-shadow: none; }
-  .cal-day.today { font-weight: 700; }
   .cal-day.between { background: var(--accent-soft); }
   .cal-day.start  { background: linear-gradient(to right, transparent 50%, var(--accent-soft) 50%); }
   .cal-day.finish { background: linear-gradient(to left,  transparent 50%, var(--accent-soft) 50%); }
@@ -294,20 +343,20 @@
     <nav class="steps" id="stepNav" aria-label="Steps">
       <button type="button">When</button>
       <button type="button">Price</button>
-      <button type="button">Travel</button>
       <button type="button">Keywords</button>
+      <button type="button">Travel</button>
       <button type="button">Group</button>
     </nav>
 
     <div class="step">
     <section>
       <div class="head">
-        <h2>When</h2>
+        <h2>When do you want to go out?</h2>
       </div>
       <div class="times">
         <label><input type="checkbox" name="time" value="early evening" checked> Early evening</label>
-        <label><input type="checkbox" name="time" value="evening" checked> Evening</label>
-        <label><input type="checkbox" name="time" value="night" checked> Night</label>
+        <label><input type="checkbox" name="time" value="evening"> Evening</label>
+        <label><input type="checkbox" name="time" value="night"> Night</label>
       </div>
       <div class="calendar">
         <div class="cal-head">
@@ -326,7 +375,7 @@
     <div class="step" hidden>
     <section>
       <div class="head">
-        <h2>Price</h2>
+        <h2>How much do you want to spend?</h2>
         <span class="value" id="priceValue"></span>
       </div>
       <div class="slider dual">
@@ -335,21 +384,52 @@
         <input type="range" id="priceMin" min="0" max="200" step="5" value="0" aria-label="Minimum price">
         <input type="range" id="priceMax" min="0" max="200" step="5" value="200" aria-label="Maximum price">
       </div>
-      <div class="importance">
-        <div class="imp-head"><span>How much it matters</span><span id="priceImpValue"></span></div>
-        <div class="slider">
-          <div class="track"></div>
-          <div class="fill" style="left:0"></div>
-          <input type="range" id="priceImp" min="0" max="10" step="1" value="5" aria-label="How much price matters">
-        </div>
-      </div>
+      <fieldset class="matters" data-name="priceImp"></fieldset>
     </section>
     </div>
 
     <div class="step" hidden>
     <section>
       <div class="head">
-        <h2>Starting from</h2>
+        <h2>What are you in the mood for?</h2>
+      </div>
+      <!-- same list as KEYWORDS in event_data.py -->
+      <div class="times">
+        <label><input type="checkbox" name="keyword" value="party"> Party</label>
+        <label><input type="checkbox" name="keyword" value="dance"> Dance</label>
+        <label><input type="checkbox" name="keyword" value="social"> Social</label>
+        <label><input type="checkbox" name="keyword" value="quiet"> Quiet</label>
+        <label><input type="checkbox" name="keyword" value="creative"> Creative</label>
+        <label><input type="checkbox" name="keyword" value="outdoor"> Outdoor</label>
+        <label><input type="checkbox" name="keyword" value="food"> Food</label>
+        <label><input type="checkbox" name="keyword" value="sport"> Sport</label>
+        <label><input type="checkbox" name="keyword" value="pop"> Pop</label>
+        <label><input type="checkbox" name="keyword" value="techno"> Techno</label>
+        <label><input type="checkbox" name="keyword" value="edm"> EDM</label>
+        <label><input type="checkbox" name="keyword" value="made for kids"> Made for kids</label>
+        <label><input type="checkbox" name="keyword" value="made for pets"> Made for pets</label>
+      </div>
+      <fieldset class="matters" data-name="keywordImp"></fieldset>
+    </section>
+    </div>
+
+    <div class="step" hidden>
+    <section>
+      <div class="head">
+        <h2>How much energy do you have tonight?</h2>
+      </div>
+      <div class="slider with-word">
+        <span class="word" id="energyValue"></span>
+        <div class="track"></div>
+        <div class="fill" style="left:0"></div>
+        <input type="range" id="energy" min="1" max="5" step="0.01" value="3" aria-label="Energy">
+      </div>
+      <fieldset class="matters" data-name="energyImp"></fieldset>
+    </section>
+
+    <section>
+      <div class="head">
+        <h2>Where are you starting from?</h2>
       </div>
       <div class="from">
         <!-- lat,lon -->
@@ -369,7 +449,7 @@
 
     <section>
       <div class="head">
-        <h2>Getting there</h2>
+        <h2>How can you get there?</h2>
       </div>
       <div class="times">
         <label><input type="checkbox" name="mode" value="walk" checked> Walk</label>
@@ -384,105 +464,34 @@
     <div class="step" hidden>
     <section>
       <div class="head">
-        <h2>Energy</h2>
-        <span class="value" id="energyValue"></span>
+        <h2>How many of you are going?</h2>
       </div>
-      <div class="slider">
+      <div class="slider with-word">
+        <span class="word" id="groupValue"></span>
         <div class="track"></div>
         <div class="fill" style="left:0"></div>
-        <input type="range" id="energy" min="1" max="5" step="1" value="3" aria-label="Energy">
+        <input type="range" id="group" min="1" max="10" step="1" value="2" aria-label="Group size">
       </div>
-      <div class="ends"><span>Drained</span><span>Buzzing</span></div>
-      <p class="note">Low: something calm, close by. High: a big night you'd travel for.</p>
-      <div class="importance">
-        <div class="imp-head"><span>How much it matters</span><span id="energyImpValue"></span></div>
-        <div class="slider">
-          <div class="track"></div>
-          <div class="fill" style="left:0"></div>
-          <input type="range" id="energyImp" min="0" max="10" step="1" value="5" aria-label="How much energy matters">
-        </div>
-      </div>
+      <fieldset class="matters" data-name="groupImp"></fieldset>
     </section>
 
     <section>
       <div class="head">
-        <h2>Keywords</h2>
-      </div>
-      <!-- same list as KEYWORDS in event_data.py -->
-      <div class="times">
-        <label><input type="checkbox" name="keyword" value="party"> Party</label>
-        <label><input type="checkbox" name="keyword" value="dance"> Dance</label>
-        <label><input type="checkbox" name="keyword" value="social"> Social</label>
-        <label><input type="checkbox" name="keyword" value="quiet"> Quiet</label>
-        <label><input type="checkbox" name="keyword" value="creative"> Creative</label>
-        <label><input type="checkbox" name="keyword" value="outdoor"> Outdoor</label>
-        <label><input type="checkbox" name="keyword" value="food"> Food</label>
-        <label><input type="checkbox" name="keyword" value="sport"> Sport</label>
-        <label><input type="checkbox" name="keyword" value="pop"> Pop</label>
-        <label><input type="checkbox" name="keyword" value="techno"> Techno</label>
-        <label><input type="checkbox" name="keyword" value="edm"> EDM</label>
-        <label><input type="checkbox" name="keyword" value="made for kids"> Made for kids</label>
-        <label><input type="checkbox" name="keyword" value="made for pets"> Made for pets</label>
-      </div>
-      <div class="importance">
-        <div class="imp-head"><span>How much it matters</span><span id="keywordImpValue"></span></div>
-        <div class="slider">
-          <div class="track"></div>
-          <div class="fill" style="left:0"></div>
-          <input type="range" id="keywordImp" min="0" max="10" step="1" value="5" aria-label="How much keywords matter">
-        </div>
-      </div>
-    </section>
-    </div>
-
-    <div class="step" hidden>
-    <section>
-      <div class="head">
-        <h2>Group size</h2>
-      </div>
-      <select id="group" aria-label="Group size">
-        <option value="1">Just me</option>
-        <option value="2" selected>2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-        <option value="6">6</option>
-        <option value="8">7–9</option>
-        <option value="10">10+</option>
-      </select>
-      <div class="importance">
-        <div class="imp-head"><span>How much it matters</span><span id="groupImpValue"></span></div>
-        <div class="slider">
-          <div class="track"></div>
-          <div class="fill" style="left:0"></div>
-          <input type="range" id="groupImp" min="0" max="10" step="1" value="5" aria-label="How much group size matters">
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="head">
-        <h2>Kids</h2>
+        <h2>Are kids coming?</h2>
       </div>
       <div class="times">
-        <label><input type="checkbox" id="kids"> Bringing kids</label>
+        <label><input type="checkbox" id="kids"> Yes, kids are coming</label>
       </div>
       <div id="kidsRating" hidden>
-        <select id="rating" aria-label="Highest rating that's OK for the kids">
-          <option value="G">G: all ages</option>
-          <option value="PG" selected>PG: 6+</option>
-          <option value="PG-13">PG-13: 12+</option>
-          <option value="R">R: 16+</option>
-        </select>
-      </div>
-      <div class="importance" id="kidsImportance" hidden>
-        <div class="imp-head"><span>How much it matters</span><span id="kidsImpValue"></span></div>
-        <div class="slider">
+        <p class="note">How old is the youngest?</p>
+        <div class="slider with-word">
+          <span class="word" id="kidAgeValue"></span>
           <div class="track"></div>
           <div class="fill" style="left:0"></div>
-          <input type="range" id="kidsImp" min="0" max="10" step="1" value="5" aria-label="How much the rating matters">
+          <input type="range" id="kidAge" min="0" max="17" step="1" value="8" aria-label="Age of the youngest child">
         </div>
       </div>
+      <fieldset class="matters" data-name="kidsImp" id="kidsImportance" hidden></fieldset>
     </section>
     </div>
 
@@ -490,26 +499,82 @@
       <button type="button" class="back" id="back">Back</button>
       <button type="button" class="search" id="next">Next</button>
     </div>
+
+    <details class="graphs" id="graphBox">
+      <summary>Show graph</summary>
+      <!-- data-step = the step the graph belongs to -->
+      <div class="graph" id="timeGraph" data-step="0"></div>
+      <div class="graph" id="priceGraph" data-step="1"></div>
+      <div class="graph" id="energyGraph" data-step="3"></div>
+      <div class="graph" id="tripGraph" data-step="3"></div>
+      <div class="graph" id="groupGraph" data-step="4"></div>
+      <div class="graph" id="kidsGraph" data-step="4"></div>
+    </details>
   </div>
 
+  <!-- page 1: all events, short -->
   <div id="resultsPage" hidden>
     <div class="head">
       <h2>Your Friday night</h2>
       <button type="button" class="link" id="edit">Change answers</button>
     </div>
     <p class="note" id="summary"></p>
-    <div class="sort" id="sortBar" hidden>
-      <button type="button" data-sort="best" aria-pressed="true">Best match</button>
-      <button type="button" data-sort="cheapest" aria-pressed="false">Cheapest</button>
-      <button type="button" data-sort="closest" aria-pressed="false">Closest</button>
-      <button type="button" data-sort="soonest" aria-pressed="false">Soonest</button>
-    </div>
-    <ol class="results" id="results"></ol>
+    <section id="greatBox" class="group"><h3>Great for you</h3><ol class="results" id="greatList"></ol></section>
+    <section id="okBox" class="group"><h3>Could work</h3><ol class="results" id="okList"></ol></section>
+    <p class="note" id="nothing" hidden>Nothing fits well. Try other dates or change your answers.</p>
+    <details class="ruled-out" id="moreBox" hidden>
+      <summary id="moreTitle"></summary>
+      <ol class="results" id="moreList"></ol>
+    </details>
     <details class="ruled-out" id="ruledOut" hidden>
       <summary id="ruledOutTitle"></summary>
       <ol class="results" id="ruledOutList"></ol>
     </details>
     <pre id="output" hidden></pre>
+  </div>
+
+  <!-- page 2: one event, everything about it, laid out like a ticket shop -->
+  <div id="eventPage" hidden>
+    <button type="button" class="link" id="backToResults">&lsaquo; All events</button>
+    <div class="ev-layout">
+        <div class="ev-hero">
+          <p class="ev-tags" id="evTags"></p>
+          <h1 id="evName"></h1>
+          <p class="ev-date" id="evDate"></p>
+          <dl class="facts" id="evFacts"></dl>
+        </div>
+
+      <div class="ev-more">
+        <section class="ev-section">
+          <h2>Location</h2>
+          <dl class="facts" id="evPlace"></dl>
+          <ul class="ways" id="evWays"></ul>
+        </section>
+
+        <section class="ev-section">
+          <h2>How well it fits you</h2>
+          <dl class="facts" id="evFit"></dl>
+        </section>
+      </div>
+
+      <aside class="ev-buy">
+        <h2>Tickets</h2>
+        <div class="ticket-row">
+          <div>
+            <div>Standard ticket</div>
+            <div class="meta" id="evPrice"></div>
+          </div>
+          <div class="stepper">
+            <button type="button" id="evLess" aria-label="One ticket less">&minus;</button>
+            <output id="evCount" aria-live="polite"></output>
+            <button type="button" id="evMore" aria-label="One ticket more">+</button>
+          </div>
+        </div>
+        <div class="ev-total"><span>Total</span><span id="evTotal"></span></div>
+        <button type="button" class="search" id="evBuy"></button>
+        <p class="note" id="evNote"></p>
+      </aside>
+    </div>
   </div>
 
 </main>
@@ -528,17 +593,42 @@
     update();
   }
 
+  // the word above a slider's handle
+  function showWord(input, text) {
+    const word = $(input.id + "Value");
+    word.textContent = text;
+    word.style.setProperty("--p", pct(input) / 100);
+    input.setAttribute("aria-valuetext", text);
+  }
+
   // energy 1-5 shown as Marlene's words
   const ENERGY_WORDS = ["drained", "tired", "okay", "good", "buzzing"];
-  const energyWord = () => ENERGY_WORDS[Number($("energy").value) - 1];
-  setupSlider($("energy"), () => {
-    const w = energyWord();
-    $("energyValue").textContent = w[0].toUpperCase() + w.slice(1);
-  });
-
-  for (const id of ["energyImp", "priceImp", "groupImp", "kidsImp", "keywordImp"]) {
-    setupSlider($(id), v => { $(id + "Value").textContent = v + "/10"; });
+  const energyWord = () => ENERGY_WORDS[Math.round($("energy").value) - 1];   // the closest word
+  function energyText() {
+    const level = Number($("energy").value);
+    if (Math.abs(level - Math.round(level)) < 0.2) return energyWord();
+    return ENERGY_WORDS[Math.floor(level) - 1] + " to " + ENERGY_WORDS[Math.floor(level)];
   }
+  setupSlider($("energy"), () => showWord($("energy"), energyText()));
+
+  function groupText(size) {
+    if (size === 1) return "Solo";
+    if (size === 2) return "Pair 2";
+    if (size <= 5) return "Small group " + size;
+    if (size <= 9) return "Group " + size;
+    return "Big group 10+";
+  }
+  setupSlider($("group"), size => showWord($("group"), groupText(size)));
+  setupSlider($("kidAge"), age => showWord($("kidAge"), age === 0 ? "Under 1" : age === 1 ? "1 year" : age + " years"));
+
+  // "how much does it matter?" as four words, each one stands for an importance 0-10
+  const MATTERS = [["Doesn't matter", 0], ["Nice to have", 3], ["Important", 7], ["Must", 10]];
+  for (const box of document.querySelectorAll(".matters")) {
+    box.innerHTML = "<legend>How much does it matter?</legend>" + MATTERS.map(([word, value]) =>
+      `<label><input type="radio" name="${box.dataset.name}" value="${value}"${value === 7 ? " checked" : ""}><span>${word}</span></label>`
+    ).join("");
+  }
+  const importance = name => Number(document.querySelector(`input[name="${name}"]:checked`).value);
 
   $("kids").addEventListener("change", () => {
     $("kidsRating").hidden = !$("kids").checked;
@@ -547,10 +637,10 @@
 
   // calendar: click a day, then a later day to make it a range
   const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  const today = new Date();
-  const nextWeek = new Date(today.getTime() + 7 * 864e5);
-  const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-  const calendar = { from: iso(today), to: iso(nextWeek), month: thisMonth };
+  // the event data starts in November 2026, so the calendar starts there and not today
+  const FIRST_DAY = "2026-11-15";
+  const firstMonth = new Date(2026, 10, 1);   // months count from 0
+  const calendar = { from: FIRST_DAY, to: "2026-11-30", month: firstMonth };
 
   const longDate = date => new Date(date + "T12:00")
     .toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
@@ -568,7 +658,7 @@
   function drawCalendar() {
     const { from, to, month } = calendar;
     $("calMonth").textContent = month.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-    $("calPrev").disabled = month <= thisMonth;
+    $("calPrev").disabled = month <= firstMonth;
 
     const grid = $("calGrid");
     grid.innerHTML = "";
@@ -590,8 +680,7 @@
       day.className = "cal-day";
       day.textContent = n;
       day.setAttribute("aria-label", longDate(date));
-      day.disabled = date < iso(today);
-      if (date === iso(today)) day.classList.add("today");
+      day.disabled = date < FIRST_DAY;
       if (date === from || date === to) day.classList.add("picked");
       if (to) {
         if (date === from) day.classList.add("start");
@@ -664,26 +753,115 @@
     const fromOption = $("from").selectedOptions[0];
     const [lat, lon] = fromOption.value.split(",").map(Number);
     return {
-      energy: { level: Number($("energy").value), word: energyWord(), importance: Number($("energyImp").value) },
+      energy: { level: Number($("energy").value), word: energyWord(), importance: importance("energyImp") },
       times: checked("time"),
       dateFrom: $("dateFrom").value,
       dateTo: $("dateTo").value,
-      money: { min: Number($("priceMin").value), max: Number($("priceMax").value), importance: Number($("priceImp").value) },
-      group: { size: Number($("group").value), importance: Number($("groupImp").value) },
+      money: { min: Number($("priceMin").value), max: Number($("priceMax").value), importance: importance("priceImp") },
+      group: { size: Number($("group").value), importance: importance("groupImp") },
       kids_ok: $("kids").checked
-        ? { rating: $("rating").value, importance: Number($("kidsImp").value) }
+        ? { age: Number($("kidAge").value), importance: importance("kidsImp") }
         : null,
       keywords: checked("keyword"),
-      keyword_importance: Number($("keywordImp").value),
+      keyword_importance: importance("keywordImp"),
       from: { name: fromOption.textContent, lat, lon },
       modes: checked("mode"),
     };
   }
 
+  // membership graphs: app.py sends the points (Fuzzy/util.py), this only draws them
+  const GRAPH_X = {
+    time:   x => "Starts " + Math.floor(x) + ":" + String(x % 1 * 60).padStart(2, "0"),
+    price:  x => "CHF " + x,
+    trip:   x => x + " km away",
+    energy: x => "Event energy " + x,
+    group:  x => "Room for " + (x === 10 ? "10+" : x),
+    kids:   x => "Ages " + x + "+",
+  };
+
+  // MathML: the browser draws the big { by itself
+  function formulaHtml([name, formula]) {
+    const text = t => `<mtext>${t.replaceAll("<", "&lt;")}</mtext>`;
+    const rows = formula.map(([value, when]) => `<mtr><mtd>${text(value)}</mtd><mtd>${text(when)}</mtd></mtr>`);
+    const brace = rows.length > 1 ? `<mo stretchy="true">{</mo>` : "";
+    return `<div class="formula"><math>${text(name + " = ")}${brace}<mtable>${rows.join("")}</mtable></math></div>`;
+  }
+
+  function tableHtml([head, ...rows]) {
+    const tr = (cells, tag) => `<tr>${cells.map(c => `<${tag}>${c}</${tag}>`).join("")}</tr>`;
+    return `<table>${tr(head, "th")}${rows.map(r => tr(r, "td")).join("")}</table>`;
+  }
+
+  function drawGraph(key, g) {
+    const W = 420, H = 150, left = 40, right = 32, top = 8, bottom = 24;
+    const first = g.x[0], last = g.x[g.x.length - 1];
+    const px = x => left + (x - first) / (last - first) * (W - left - right);
+    const py = y => top + (1 - y) * (H - top - bottom);
+
+    const grid = [0, 0.5, 1].map(y =>
+      `<line class="grid" x1="${left}" x2="${W - right}" y1="${py(y)}" y2="${py(y)}"/>
+       <text x="${left - 6}" y="${py(y) + 4}" text-anchor="end">${y * 100}%</text>`);
+    const ticks = g.ticks.map(([x, text]) =>
+      `<text x="${px(x)}" y="${H - 6}" text-anchor="middle">${text}</text>`);
+    // the picked curves last, so they are on top
+    const curves = [...g.lines].sort((a, b) => a.on - b.on).map(l =>
+      `<polyline class="curve ${l.on ? "on" : ""}" points="${l.y.map((y, i) => px(g.x[i]) + "," + py(y)).join(" ")}"/>`);
+
+    const box = $(key + "Graph");
+    box.innerHTML = `<div class="graph-title">${g.title}</div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.title}">
+        ${grid.join("")}${ticks.join("")}${curves.join("")}
+        <line class="cursor" y1="${top}" y2="${H - bottom}" visibility="hidden"/>
+      </svg>
+      ${g.formulas.map(formulaHtml).join("")}
+      ${g.table ? tableHtml(g.table) : ""}
+      <p class="note">${g.values.map(([name, value]) => name + " = " + value).join(" · ")}</p>`;
+
+    // hover: read the curves at that point
+    const title = box.querySelector(".graph-title");
+    const svg = box.querySelector("svg");
+    const cursor = box.querySelector(".cursor");
+    svg.onpointermove = e => {
+      const mouse = e.offsetX / svg.clientWidth * W;
+      const raw = first + (mouse - left) / (W - left - right) * (last - first);
+      const x = Math.min(last, Math.max(first, Math.round(raw / g.step) * g.step));
+      const i = Math.round((x - first) / (last - first) * (g.x.length - 1));
+      cursor.setAttribute("x1", px(x));
+      cursor.setAttribute("x2", px(x));
+      cursor.setAttribute("visibility", "visible");
+      title.textContent = GRAPH_X[key](x) + ": "
+        + g.lines.filter(l => l.on).map(l => `${l.name} ${Math.round(l.y[i] * 100)}%`.trim()).join(" · ");
+    };
+    svg.onpointerleave = () => {
+      cursor.setAttribute("visibility", "hidden");
+      title.textContent = g.title;
+    };
+  }
+
+  let graphRequest = 0;
+  async function updateGraphs() {
+    const mine = ++graphRequest;
+    try {
+      const res = await fetch("/api/graphs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(getFilters()),
+      });
+      const graphs = await res.json();
+      if (mine !== graphRequest) return;   // a newer answer is on its way
+      $("kidsGraph").replaceChildren();   // only there when kids come
+      for (const key in graphs) drawGraph(key, graphs[key]);
+    } catch {
+      // back end not running: the page still works, just without graphs
+    }
+  }
+  $("filtersPage").addEventListener("input", updateGraphs);
+  updateGraphs();
+
   // results page
   const MODE_LABEL = { walk: "Walk", bike: "Bike", public: "Public transport", car: "Car", taxi: "Taxi" };
-  const SCORE_LABEL = { time: "Time", trip: "Trip", vibe: "Vibe", price: "Price",
-                        group: "Group", kids: "Kids", keywords: "Keywords" };
+  const SCORE_LABEL = { time: "Time", trip: "Travel", vibe: "Energy", price: "Price",
+                        group: "Group size", kids: "Kids", keywords: "Keywords" };
 
   const chf = x => "CHF " + (x % 1 ? x.toFixed(2) : x);
   const clock = hour => Math.floor(hour) + ":" + (hour % 1 ? "30" : "00");
@@ -703,88 +881,129 @@
     return e;
   }
 
-  function eventCard(ev) {
-    const card = el("li", "card");
-
-    const d = dateParts(ev.date);
+  function dateTile(date) {
+    const d = dateParts(date);
     const tile = el("div", "date-tile");
     tile.append(el("span", "", d.weekday), el("strong", "", d.day), el("span", "", d.month));
-
-    const body = el("div", "card-body");
-
-    const top = el("div", "card-top");
-    top.append(el("span", "price", ev.total_cost === 0 ? "Free" : chf(ev.total_cost)),
-               el("span", "match", Math.round(ev.score * 100) + "% match"));
-    const ticket = ev.price === 0 ? "free entry" : "ticket " + chf(ev.price);
-    const travel = ev.trip.cost_each === 0 ? "free to get there" : "travel " + chf(ev.trip.cost_each);
-    const priceNote = el("div", "price-note", `per person · ${ticket} + ${travel}`);
-
-    const name = el("div", "name", ev.name);
-    const when = el("div", "meta", `${clock(ev.start)} · ${ev.venue} · rated ${ev.rating}`);
-
-    const trip = el("div", "meta");
-    trip.append(el("b", "", ev.trip.km + " km away"),
-                ` · ${MODE_LABEL[ev.trip.mode]}, ${ev.trip.minutes} min`);
-    const others = ev.trip.options
-      .filter(o => o.mode !== ev.trip.mode && o.minutes <= 120)
-      .map(o => `${MODE_LABEL[o.mode].toLowerCase()} ${o.minutes} min`
-              + (o.cost_each === 0 ? "" : ` (${chf(o.cost_each)})`));
-    body.append(top, priceNote, name, when, trip);
-    if (others.length) body.append(el("div", "meta", "or " + others.join(", ")));
-
-    // scores under 100%, worst first
-    const weak = Object.entries(ev.scores)
-      .filter(([, v]) => v < 1)
-      .sort((a, b) => a[1] - b[1]);
-    if (ev.score === 0) {
-      const reasons = weak.filter(([, v]) => v === 0).map(([k]) => SCORE_LABEL[k] || k);
-      body.append(el("div", "weak-points", "Ruled out by: " + reasons.join(", ")));
-    } else if (weak.length) {
-      const text = weak.map(([k, v]) => `${SCORE_LABEL[k] || k} ${Math.round(v * 100)}%`).join(" · ");
-      body.append(el("div", "weak-points", "Not perfect: " + text));
-    }
-
-    card.append(tile, body);
-    return card;
+    return tile;
   }
 
-  const SORTS = {
-    best:     (a, b) => b.score - a.score,
-    cheapest: (a, b) => a.total_cost - b.total_cost,
-    closest:  (a, b) => a.trip.km - b.trip.km,
-    soonest:  (a, b) => (a.date + a.start).localeCompare(b.date + b.start),
-  };
-  let lastEvents = [];
-  let sortBy = "best";
+  // page 1: date, name and ticket price. Click it for page 2
+  function eventRow(ev) {
+    const button = el("button", "card");
+    button.type = "button";
+    const body = el("div", "card-body");
+    body.append(el("div", "name", ev.name), el("div", "meta", ev.price === 0 ? "Free" : "Ticket " + chf(ev.price)));
+    button.append(dateTile(ev.date), body);
+    button.addEventListener("click", () => showEvent(ev));
+    const li = el("li");
+    li.append(button);
+    return li;
+  }
+
+  // page 2: everything about one event
+  const fullDate = date => new Date(date + "T12:00")
+    .toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const RATING_TEXT = { G: "all ages", PG: "from 6", "PG-13": "from 12", R: "from 16", "NC-17": "adults only" };
+
+  function facts(id, rows) {
+    $(id).replaceChildren(...rows.flatMap(([label, value]) => [el("dt", "", label), el("dd", "", value)]));
+  }
+
+  let shown = null;   // the event on page 2 and how many tickets
+  function showEvent(ev) {
+    shown = { ev, count: Math.min(getFilters().group.size, ev.capacity) };   // start with the group size
+
+    $("evTags").textContent = ev.keywords.join(" · ");
+    $("evName").textContent = ev.name;
+    $("evDate").textContent = `${fullDate(ev.date)}, ${clock(ev.start)}`;
+    facts("evFacts", [
+      ["Doors open", clock(ev.start - 0.5)],   // half an hour before it starts
+      ["Venue", ev.venue],
+      ["Rated", `${ev.rating}, ${RATING_TEXT[ev.rating]}`],
+      ["Room for", `${ev.capacity} people`],
+    ]);
+
+    // location: distance, then every way of getting there, the easiest first
+    facts("evPlace", [["Location", ev.venue], ["Distance", ev.trip.km + " km away"]]);
+    // the easiest first, then the quickest
+    const ways = [...ev.trip.options].sort((a, b) =>
+      (b.mode === ev.trip.mode) - (a.mode === ev.trip.mode) || a.minutes - b.minutes);
+    $("evWays").replaceChildren(...ways.map(o => {
+      const li = el("li");
+      const name = el("span", "", MODE_LABEL[o.mode]);
+      if (o.mode === ev.trip.mode) name.append(" ", el("small", "", "easiest for you"));
+      li.append(name, el("span", "", `${o.minutes} min` + (o.cost_each ? ` (${chf(o.cost_each)})` : ", free")));
+      return li;
+    }));
+
+    facts("evFit", [["Match", Math.round(ev.score * 100) + "%"],
+                    ...Object.entries(ev.scores).map(([k, v]) => [SCORE_LABEL[k] || k, Math.round(v * 100) + "%"])]);
+
+    $("evNote").textContent = "";
+    drawTickets();
+    $("resultsPage").hidden = true;
+    $("eventPage").hidden = false;
+    document.querySelector("main").classList.add("wide");
+    window.scrollTo(0, 0);
+  }
+
+  function drawTickets() {
+    const { ev, count } = shown;
+    $("evPrice").textContent = ev.price === 0 ? "Free" : chf(ev.price) + " each";
+    $("evCount").textContent = count;
+    $("evLess").disabled = count <= 1;
+    $("evMore").disabled = count >= ev.capacity;
+    $("evTotal").textContent = ev.price === 0 ? "Free" : chf(ev.price * count);
+    $("evBuy").textContent = ev.price === 0 ? `Reserve ${count} ${count === 1 ? "spot" : "spots"}`
+                                            : `Buy ${count} ${count === 1 ? "ticket" : "tickets"}`;
+  }
+  $("evLess").addEventListener("click", () => { shown.count--; drawTickets(); });
+  $("evMore").addEventListener("click", () => { shown.count++; drawTickets(); });
+  $("evBuy").addEventListener("click", () => {
+    $("evNote").textContent = "This is a school project, so nothing is sold. In a real app this would open the payment page.";
+  });
+
+  function backToList() {
+    document.querySelector("main").classList.remove("wide");
+    $("eventPage").hidden = true;
+  }
+  $("backToResults").addEventListener("click", () => {
+    backToList();
+    $("resultsPage").hidden = false;
+  });
+
+  // the score put back into words: alpha-cuts at 0.8 and 0.5
+  const GREAT = 0.8, OK = 0.5;
+  // best score first; same score: the sooner one, then the closer one
+  const bestFirst = (a, b) => b.score - a.score || (a.date + a.start).localeCompare(b.date + b.start) || a.trip.km - b.trip.km;
+
+  function showList(box, list, events) {
+    $(list).replaceChildren(...events.map(eventRow));
+    $(box).hidden = events.length === 0;
+  }
 
   function showResults(events) {
     lastEvents = events;
-    const good = events.filter(ev => ev.score > 0).sort(SORTS[sortBy]);
+    const good = events.filter(ev => ev.score > 0).sort(bestFirst);
     const out = events.filter(ev => ev.score === 0);
 
-    $("results").replaceChildren(...good.map(eventCard));
-    if (good.length === 0) $("results").append(el("li", "note", "Nothing fits. Try other dates or change your answers."));
+    showList("greatBox", "greatList", good.filter(ev => ev.score >= GREAT));
+    showList("okBox", "okList", good.filter(ev => ev.score >= OK && ev.score < GREAT));
+    const rest = good.filter(ev => ev.score < OK);
+    showList("moreBox", "moreList", rest);
+    $("moreTitle").textContent = `Show ${rest.length} more that don't fit as well`;
+    $("nothing").hidden = good.some(ev => ev.score >= OK);
 
     $("ruledOut").hidden = out.length === 0;
     $("ruledOutTitle").textContent = `${out.length} ruled out`;
-    $("ruledOutList").replaceChildren(...out.map(eventCard));
-    $("sortBar").hidden = good.length < 2;
-  }
-
-  for (const button of document.querySelectorAll("#sortBar button")) {
-    button.addEventListener("click", () => {
-      sortBy = button.dataset.sort;
-      for (const b of document.querySelectorAll("#sortBar button")) {
-        b.setAttribute("aria-pressed", b === button ? "true" : "false");
-      }
-      showResults(lastEvents);
-    });
+    $("ruledOutList").replaceChildren(...out.map(eventRow));
   }
 
   function summaryText(f) {
     const day = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
     return `${day(f.dateFrom)} to ${day(f.dateTo)} · CHF ${f.money.min} to ${f.money.max}`
-         + ` · from ${f.from.name} · ${f.energy.word}`;
+         + ` · from ${f.from.name} · ${energyText()}`;
   }
 
   async function search() {
@@ -805,8 +1024,7 @@
       $("summary").textContent = `${events.length} events · ` + summaryText(filters);
       showResults(events);
     } catch {
-      $("results").innerHTML = "";
-      $("sortBar").hidden = true;
+      for (const id of ["greatBox", "okBox", "moreBox"]) $(id).hidden = true;
       $("ruledOut").hidden = true;
       out.hidden = false;
       out.textContent = "Back end not running (start it with: python app.py).\n"
@@ -822,6 +1040,9 @@
   function showStep(i) {
     current = i;
     steps.forEach((step, n) => { step.hidden = n !== i; });
+    const graphs = [...document.querySelectorAll(".graph")];
+    for (const g of graphs) g.hidden = Number(g.dataset.step) !== i;
+    $("graphBox").hidden = graphs.every(g => g.hidden);   // keywords have no graph
     stepButtons.forEach((b, n) => {
       b.classList.toggle("done", n < i);
       if (n === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
@@ -830,6 +1051,7 @@
     $("next").textContent = i === steps.length - 1 ? "Search" : "Next";
     $("filtersPage").hidden = false;
     $("resultsPage").hidden = true;
+    backToList();
     window.scrollTo(0, 0);
   }
 

@@ -29,9 +29,10 @@ Fuzzy/event_data.py                all events (made up and real Bern events)
 Fuzzy/marlenes_part.py             energy, time, keyword and date functions
 Fuzzy/fionas_part.py               money, group size and kids functions, and the ranking
 Fuzzy/Samuels_Fuzzy_Functions.py   trip planning (distance, transport, effort)
+Fuzzy/util.py                      points for the membership graphs on the website
 notebooks/                         the notebooks with plots of the membership functions
 
-Each file in Fuzzy/ can be run on its own to test it, for example: python Fuzzy/fionas_part.py
+Each file in Fuzzy/ (except util.py) can be run on its own to test it, for example: python Fuzzy/fionas_part.py
 
 
 # Contributions

@@ -1,5 +1,5 @@
 """
-All event data: Fiona's made-up events + real Bern events (researched Nov 2026,
+All event data: made-up events + real Bern events (researched Nov 2026,
 missing details made up). Everyone's functions read from EVENTS.
 
 Every event has:
@@ -86,6 +86,120 @@ EVENTS = [
     dict(name='Festival headliner', venue='Interlaken', lat=46.6863, lon=7.8632,
          date='2026-11-27', start=20, price=150, capacity=10000, rating='R', min_age=16, energy=5, repeats='yearly',
          keywords=['party', 'pop', 'edm', 'dance', 'outdoor', 'social'], source='made up'),
+
+    # ======================= More events (made up) =======================
+
+    dict(name='Sunday dog walk', venue='Bremgartenwald', lat=46.9640, lon=7.4130,
+         date='2026-11-15', start=15, price=0, capacity=20, rating='G', min_age=0, energy=3, repeats='weekly',
+         keywords=['outdoor', 'social', 'made for pets', 'made for kids'], source='made up'),
+
+    dict(name='Puppet theatre', venue='Old Town', lat=46.9480, lon=7.4510,
+         date='2026-11-15', start=16, price=18, capacity=60, rating='G', min_age=0, energy=1, repeats='monthly',
+         keywords=['creative', 'quiet', 'made for kids'], source='made up'),
+
+    dict(name='Beginner salsa class', venue='Lorraine', lat=46.9565, lon=7.4440,
+         date='2026-11-17', start=18, price=20, capacity=24, rating='PG-13', min_age=12, energy=4, repeats='weekly',
+         keywords=['dance', 'social', 'sport'], source='made up'),
+
+    dict(name='Life drawing evening', venue='Länggasse', lat=46.9560, lon=7.4290,
+         date='2026-11-18', start=18.5, price=22, capacity=9, rating='R', min_age=16, energy=1, repeats='weekly',
+         keywords=['creative', 'quiet'], source='made up'),
+
+    dict(name='Bouldering meetup', venue='Ostermundigen', lat=46.9560, lon=7.4870,
+         date='2026-11-19', start=17, price=28, capacity=40, rating='PG', min_age=6, energy=4, repeats='weekly',
+         keywords=['sport', 'social'], source='made up'),
+
+    dict(name='Pasta making for four', venue='Breitenrain', lat=46.9600, lon=7.4550,
+         date='2026-11-20', start=17.5, price=65, capacity=4, rating='PG', min_age=6, energy=2, repeats='monthly',
+         keywords=['food', 'creative', 'social'], source='made up'),
+
+    dict(name='Kids disco', venue='Köniz', lat=46.9240, lon=7.4140,
+         date='2026-11-20', start=16, price=8, capacity=80, rating='G', min_age=0, energy=5, repeats='monthly',
+         keywords=['dance', 'pop', 'party', 'made for kids'], source='made up'),
+
+    dict(name='Warehouse techno night', venue='Wankdorf', lat=46.9630, lon=7.4650,
+         date='2026-11-20', start=23, price=30, capacity=500, rating='NC-17', min_age=18, energy=5, repeats='monthly',
+         keywords=['techno', 'dance', 'party'], source='made up'),
+
+    dict(name='Wine tasting by candlelight', venue='Matte', lat=46.9455, lon=7.4530,
+         date='2026-11-20', start=18, price=45, capacity=10, rating='NC-17', min_age=18, energy=1, repeats='seasonal',
+         keywords=['food', 'quiet', 'social'], source='made up'),
+
+    dict(name='Street food market', venue='Wabern', lat=46.9300, lon=7.4500,
+         date='2026-11-21', start=15, price=15, capacity=300, rating='G', min_age=0, energy=3, repeats='seasonal',
+         keywords=['food', 'outdoor', 'social', 'made for pets'], source='made up'),
+
+    dict(name='Escape room', venue='Old Town', lat=46.9480, lon=7.4510,
+         date='2026-11-21', start=17, price=38, capacity=6, rating='PG-13', min_age=12, energy=3, repeats='weekly',
+         keywords=['social', 'creative'], source='made up'),
+
+    dict(name='Lake sunset sauna', venue='Thun', lat=46.7580, lon=7.6280,
+         date='2026-11-21', start=16.5, price=35, capacity=12, rating='R', min_age=16, energy=1, repeats='weekly',
+         keywords=['quiet', 'outdoor'], source='made up'),
+
+    dict(name='Silent disco', venue='Fribourg', lat=46.8030, lon=7.1510,
+         date='2026-11-21', start=21, price=20, capacity=200, rating='R', min_age=16, energy=5, repeats='monthly',
+         keywords=['dance', 'party', 'pop', 'edm'], source='made up'),
+
+    dict(name='Poetry reading', venue='Länggasse', lat=46.9560, lon=7.4290,
+         date='2026-11-22', start=17, price=0, capacity=25, rating='PG-13', min_age=12, energy=1, repeats='monthly',
+         keywords=['quiet', 'creative'], source='made up'),
+
+    dict(name='Cat café evening', venue='Breitenrain', lat=46.9600, lon=7.4550,
+         date='2026-11-24', start=17, price=14, capacity=8, rating='PG', min_age=6, energy=1, repeats='weekly',
+         keywords=['quiet', 'food', 'made for pets'], source='made up'),
+
+    dict(name='Indoor football, five a side', venue='Bümpliz', lat=46.9450, lon=7.3900,
+         date='2026-11-25', start=18, price=10, capacity=10, rating='PG-13', min_age=12, energy=5, repeats='weekly',
+         keywords=['sport', 'social'], source='made up'),
+
+    dict(name='Lantern making workshop', venue='Köniz', lat=46.9240, lon=7.4140,
+         date='2026-11-27', start=15.5, price=12, capacity=15, rating='G', min_age=0, energy=2, repeats='seasonal',
+         keywords=['creative', 'made for kids'], source='made up'),
+
+    dict(name='Fondue for two', venue='Old Town', lat=46.9480, lon=7.4510,
+         date='2026-11-27', start=18, price=55, capacity=2, rating='G', min_age=0, energy=1, repeats='weekly',
+         keywords=['food', 'quiet'], source='made up'),
+
+    dict(name='Night sledding', venue='Gurten', lat=46.9200, lon=7.4420,
+         date='2026-11-27', start=17.5, price=18, capacity=60, rating='PG', min_age=6, energy=4, repeats='seasonal',
+         keywords=['outdoor', 'sport', 'made for kids'], source='made up'),
+
+    dict(name='EDM rooftop', venue='Biel', lat=47.1370, lon=7.2470,
+         date='2026-11-27', start=22, price=40, capacity=350, rating='NC-17', min_age=18, energy=5, repeats='once',
+         keywords=['edm', 'dance', 'party'], source='made up'),
+
+    dict(name='Stargazing', venue='Gurten', lat=46.9200, lon=7.4420,
+         date='2026-11-28', start=19, price=5, capacity=20, rating='G', min_age=0, energy=1, repeats='monthly',
+         keywords=['outdoor', 'quiet', 'made for kids'], source='made up'),
+
+    dict(name='90s pop party', venue='Lorraine', lat=46.9565, lon=7.4440,
+         date='2026-11-28', start=21.5, price=18, capacity=250, rating='R', min_age=16, energy=5, repeats='monthly',
+         keywords=['pop', 'dance', 'party'], source='made up'),
+
+    dict(name='Winter forest yoga', venue='Bremgartenwald', lat=46.9640, lon=7.4130,
+         date='2026-11-29', start=15, price=15, capacity=12, rating='PG', min_age=6, energy=2, repeats='weekly',
+         keywords=['sport', 'outdoor', 'quiet'], source='made up'),
+
+    dict(name='Cookie baking evening', venue='Wabern', lat=46.9300, lon=7.4500,
+         date='2026-12-04', start=16.5, price=20, capacity=8, rating='G', min_age=0, energy=2, repeats='seasonal',
+         keywords=['food', 'creative', 'made for kids'], source='made up'),
+
+    dict(name='Acoustic living room concert', venue='Länggasse', lat=46.9560, lon=7.4290,
+         date='2026-12-04', start=19.5, price=25, capacity=18, rating='PG-13', min_age=12, energy=2, repeats='monthly',
+         keywords=['quiet', 'social', 'creative'], source='made up'),
+
+    dict(name='Friday roller disco', venue='Wankdorf', lat=46.9630, lon=7.4650,
+         date='2026-12-04', start=18, price=16, capacity=150, rating='PG', min_age=6, energy=5, repeats='monthly',
+         keywords=['dance', 'sport', 'pop', 'party'], source='made up'),
+
+    dict(name='Mulled wine walk', venue='Matte', lat=46.9455, lon=7.4530,
+         date='2026-12-11', start=17, price=12, capacity=30, rating='R', min_age=16, energy=2, repeats='seasonal',
+         keywords=['outdoor', 'social', 'food'], source='made up'),
+
+    dict(name='Drum and bass cellar', venue='Old Town', lat=46.9480, lon=7.4510,
+         date='2026-12-11', start=22.5, price=22, capacity=180, rating='NC-17', min_age=18, energy=5, repeats='monthly',
+         keywords=['edm', 'dance', 'party'], source='made up'),
 
     # ======================= Real Bern events =======================
     # Dates are real; prices, start times and capacities are partly made up.

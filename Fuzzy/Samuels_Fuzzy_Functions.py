@@ -61,7 +61,7 @@ def plan_trip(origin, modes, group_size, event):
             "mode": mode,
             "minutes": round(minutes),
             "cost_each": round(cost_per_person(mode, km, group_size), 2),
-            "effort": round(m["hassle"] + minutes * m["effort_per_min"], 1),
+            "effort": m["hassle"] + minutes * m["effort_per_min"],   # not rounded, so the score is smooth
         })
 
     # easiest way there, counting money as effort too

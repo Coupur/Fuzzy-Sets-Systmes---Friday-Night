@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify, send_from_directory
-from Fuzzy import fionas_part
+from Fuzzy import fionas_part, util
 from Fuzzy.event_data import EVENTS
 
 app = Flask(__name__, static_folder="event-search")
@@ -20,6 +20,8 @@ def for_page(row):
         "start": event["start"],
         "price": event["price"],
         "rating": event["rating"],
+        "capacity": event["capacity"],
+        "keywords": event["keywords"],
         "score": round(row["relevance"], 2),
         "scores": {SCORE_NAMES[k]: round(row[k], 2) for k in SCORE_NAMES if k in row},
         "total_cost": row["total_cost"],
@@ -37,6 +39,11 @@ def search():
     answers = request.get_json()
     rows = fionas_part.rank(answers)
     return jsonify([for_page(r) for r in rows])
+
+
+@app.route("/api/graphs", methods=["POST"])
+def graphs():
+    return jsonify(util.graphs(request.get_json()))
 
 
 if __name__ == "__main__":
