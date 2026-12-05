@@ -846,10 +846,8 @@
       title.textContent = g.title;
     };
   }
-  function drawWhyGraph(box, g) {
-    // re-use drawGraph but with container id "evExplain"
-    const prev = document.getElementById("evExplainGraph");
-    // draw into the provided box directly
+  function drawWhyGraph(box, g, key) {
+    // simple focused why-graph, one curve + event dot (like notebooks)
     const W = 420, H = 150, left = 40, right = 32, top = 8, bottom = 24;
     const first = g.x[0], last = g.x[g.x.length - 1];
     const px = x => left + (x - first) / (last - first) * (W - left - right);
@@ -862,18 +860,19 @@
     box.innerHTML = `<div class="graph-title">${g.title}</div>
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.title}">${grid.join("")}${ticks.join("")}${curves.join("")}${marker}<line class="cursor" y1="${top}" y2="${H - bottom}" visibility="hidden"/></svg>
       ${g.formulas.map(formulaHtml).join("")}
+      ${g.table ? tableHtml(g.table) : ""}
       <p class="note">${g.values.map(([n,v]) => n+" = "+v).join(" · ")}</p>`;
     const title = box.querySelector(".graph-title");
     const svg = box.querySelector("svg");
     const cursor = box.querySelector(".cursor");
-    const key = "energy";
     svg.onpointermove = e => {
       const mouse = e.offsetX / svg.clientWidth * W;
       const raw = first + (mouse - left) / (W - left - right) * (last - first);
       const x = Math.min(last, Math.max(first, Math.round(raw / g.step) * g.step));
       const i = Math.round((x - first) / (last - first) * (g.x.length - 1));
       cursor.setAttribute("x1", px(x)); cursor.setAttribute("x2", px(x)); cursor.setAttribute("visibility","visible");
-      title.textContent = GRAPH_X[key](x) + ": " + g.lines.filter(l=>l.on).map(l=> `${l.name} ${Math.round(l.y[i]*100)}%`.trim()).join(" · ");
+      const label = GRAPH_X[key] ? GRAPH_X[key](x) : x;
+      title.textContent = label + ": " + g.lines.filter(l=>l.on).map(l=> `${l.name} ${Math.round(l.y[i]*100)}%`.trim()).join(" · ");
     };
     svg.onpointerleave = () => { cursor.setAttribute("visibility","hidden"); title.textContent = g.title; };
   }
@@ -952,26 +951,40 @@
 
   let shown = null;   // the event on page 2 and how many tickets
   let lastFilters = null;
-  async function toggleEnergyExplain() {
+  let explainCache = null;
+  let explainEventName = null;
+  let currentWhy = null;
+  async function toggleWhy(key) {
     const box = $("evExplain");
-    if (!box.hidden) { box.hidden = true; return; }
+    if (currentWhy === key && !box.hidden) { box.hidden = true; currentWhy = null; return; }
     if (!shown || !lastFilters) return;
+    currentWhy = key;
     box.hidden = false;
-    box.innerHTML = '<p class="note">Loading graph…</p>';
-    try {
-      const res = await fetch("/api/explain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filters: lastFilters, event: shown.ev.name }),
-      });
-      const data = await res.json();
-      const g = data.energy;
-      if (!g) { box.innerHTML = '<p class="note">No energy data.</p>'; return; }
-      drawWhyGraph(box, g);
-    } catch {
-      box.innerHTML = '<p class="note">Could not load graph (is the server running?).</p>';
+    // fetch fresh explain data if event or filters changed
+    const needFetch = !explainCache || explainEventName !== shown.ev.name || JSON.stringify(lastFilters) !== explainCache._filtersJson;
+    if (needFetch) {
+      box.innerHTML = '<p class="note">Loading graph…</p>';
+      try {
+        const res = await fetch("/api/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filters: lastFilters, event: shown.ev.name }),
+        });
+        const data = await res.json();
+        explainCache = data;
+        explainCache._filtersJson = JSON.stringify(lastFilters);
+        explainEventName = shown.ev.name;
+      } catch {
+        box.innerHTML = '<p class="note">Could not load graph (is the server running?).</p>';
+        return;
+      }
     }
+    const g = explainCache[key];
+    if (!g) { box.innerHTML = `<p class="note">No data for ${key}.</p>`; return; }
+    drawWhyGraph(box, g, key);
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
+  async function toggleEnergyExplain() { return toggleWhy("energy"); }
   function showEvent(ev) {
     shown = { ev, count: Math.min(getFilters().group.size, ev.capacity) };   // start with the group size
     $("evExplain").hidden = true;
@@ -1002,23 +1015,28 @@
 
     facts("evFit", [["Match", Math.round(ev.score * 100) + "%"],
                     ...Object.entries(ev.scores).map(([k, v]) => [SCORE_LABEL[k] || k, Math.round(v * 100) + "%"])]);
-    // make Energy clickable -> focused why-graph
+    // make rows clickable -> focused why-graph (simple, like notebooks)
+    const WHY_KEY = { "Energy": "energy", "Time": "time", "Price": "price", "Group size": "group", "Travel": "trip", "Kids": "kids" };
     for (const dt of document.querySelectorAll("#evFit dt")) {
-      if (dt.textContent.trim() === "Energy") {
-        const dd = dt.nextElementSibling;
-        dt.style.cursor = "pointer";
-        dt.style.textDecoration = "underline dotted";
-        dt.title = "Click to see why this energy score";
-        dt.setAttribute("role", "button");
-        dt.setAttribute("tabindex", "0");
-        dt.addEventListener("click", toggleEnergyExplain);
-        dt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleEnergyExplain(); }});
-        if (dd) {
-          dd.style.cursor = "pointer";
-          dd.title = "Click to see why this energy score";
-          dd.addEventListener("click", toggleEnergyExplain);
-        }
-        break;
+      const label = dt.textContent.trim();
+      const key = WHY_KEY[label];
+      if (!key) continue;
+      // only if this score is in the event and we have a why graph for it
+      const hasScore = ev.scores[SCORE_LABEL[key] ? Object.keys(SCORE_LABEL).find(k => SCORE_LABEL[k]===label) : key] !== undefined || ev.scores[label] !== undefined || label in ev.scores || true;
+      // still make clickable - backend will return null if not applicable, we show message
+      const dd = dt.nextElementSibling;
+      const handler = () => toggleWhy(key);
+      dt.style.cursor = "pointer";
+      dt.style.textDecoration = "underline dotted";
+      dt.title = `Click to see why: ${label}`;
+      dt.setAttribute("role", "button");
+      dt.setAttribute("tabindex", "0");
+      dt.addEventListener("click", handler);
+      dt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); }});
+      if (dd) {
+        dd.style.cursor = "pointer";
+        dd.title = `Click to see why: ${label}`;
+        dd.addEventListener("click", handler);
       }
     }
 

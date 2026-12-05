@@ -49,7 +49,6 @@ def graphs():
 @app.route("/api/explain", methods=["POST"])
 def explain():
     data = request.get_json() or {}
-    # accept either {"filters":..., "event": "Name"} or just filters for backwards compat
     if "filters" in data or "event" in data:
         filt = data.get("filters") or data
         ev_name = data.get("event")
@@ -57,16 +56,19 @@ def explain():
     else:
         filt = data
         ev = None
-    # if no event name given, pick first event just to keep endpoint usable
     if ev is None and filt:
-        # try to find event name in filters (some UIs send it there)
         ev = EVENTS_BY_NAME.get(filt.get("event"))
-    g = util.energy_why_graph(filt, ev) if ev else None
-    if g is None and filt:
-        # still return a graph for the current sliders (use event_energy from filters if present)
-        # fallback: use the filter's level as event placeholder so graph still shows
-        pass
-    return jsonify({"energy": g})
+    if not filt or not ev:
+        return jsonify({}), 400
+    trip = fionas_part.trip_for(ev, filt)
+    return jsonify({
+        "energy": util.energy_why_graph(filt, ev),
+        "time": util.time_why_graph(filt, ev),
+        "price": util.price_why_graph(filt, ev, trip),
+        "group": util.group_why_graph(filt, ev),
+        "trip": util.trip_why_graph(filt, ev, trip),
+        "kids": util.kids_graph(filt) if filt.get("kids_ok") else None,
+    })
 
 
 if __name__ == "__main__":

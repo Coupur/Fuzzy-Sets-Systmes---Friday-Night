@@ -218,6 +218,103 @@ def energy_why_graph(u, event):
     return g
 
 
+def time_why_graph(u, event):
+    """Focused time graph: only user's selected slots + event's start dot."""
+    times = u.get("times") or []
+    if not times or event is None:
+        return None
+    start = event.get("start")
+    if start is None:
+        return None
+    ticks = [[15, "15:00"], [16.5, "early evening"], [18, "18:00"], [19.5, "evening"],
+             [21, "21:00"], [22.5, "night"], [24, "24:00"]]
+    # only the selected slots, highlighted
+    lines = [line(marlenes_part.TIME_SETS[name], name, on=True) for name in times if name in marlenes_part.TIME_SETS]
+    mus = marlenes_part.time_membership(start)
+    selected = [mus[t] for t in times if t in mus]
+    # generous OR the app uses for scoring
+    why = round(float(1 - np.prod([1 - m for m in selected])) if selected else 0.0, 3) if selected else 0.0
+    # marker is the best membership among selected slots
+    my = max(selected) if selected else 0.0
+    values = [["your times", ", ".join(times)], ["event start", start], ["membership", my], ["OR score", why]]
+    g = graph(f"Why this time? Your {', '.join(times)} vs {start:.2f}h → {my:.2f} (OR {why:.2f})",
+              marlenes_part.T, 0.25, ticks, lines, [[n, r] for n, r in TIME_FORMULAS.items() if n in times], values)
+    g["marker"] = {"x": float(start), "y": float(my)}
+    return g
+
+
+def price_why_graph(u, event, trip=None):
+    """Focused price graph: user's budget curve + event's total cost dot."""
+    m = u.get("money")
+    if not m or event is None:
+        return None
+    if trip is None:
+        trip = fionas_part.trip_for(event, u)
+    total = round(event["price"] + trip["cost_each"], 2)
+    x = np.linspace(0, 300, 301)
+    y = fionas_part.money_membership(m["max"], m["importance"], m["min"], x=x)
+    # find membership at total
+    mem = float(np.interp(total, x, y))
+    # clamp x view to show both budget and event
+    xmax = max(120, total + 30, m["max"] + 30)
+    xmax = min(300, xmax)
+    ticks = [[c, str(c)] for c in (0, 50, 100, 150, 200) if c <= xmax]
+    if xmax not in [t[0] for t in ticks]:
+        ticks.append([xmax, str(int(xmax))])
+    values = [["min", m["min"]], ["max", m["max"]], ["importance", m["importance"]],
+              ["event cost", total], ["membership", round(mem, 2)]]
+    g = graph(f"Why this price? Your {m['min']}-{m['max']} CHF (imp {m['importance']}) vs {total} CHF → {mem:.2f}",
+              x, 1, ticks, [line(y, f"{m['min']}-{m['max']} CHF", on=True)], PRICE_FORMULAS, values)
+    # keep full x but marker tells where to look; viewer will autoscale via ticks
+    g["marker"] = {"x": float(total), "y": float(round(mem, 3))}
+    g["xlim"] = [0, float(xmax)]
+    return g
+
+
+def group_why_graph(u, event):
+    """Focused group graph: user's group size curve + event's capacity dot."""
+    g_cfg = u.get("group")
+    if not g_cfg or event is None:
+        return None
+    size = g_cfg["size"]
+    imp = g_cfg["importance"]
+    cap = event.get("capacity")
+    if cap is None:
+        return None
+    x = np.linspace(1, 10, 91)
+    y = fionas_part.group_membership(size, imp, x=x)
+    mem = float(np.interp(cap, x, y))
+    ticks = [[n, str(n)] for n in (1, 2, 4, 6, 8)] + [[10, "10+"]]
+    values = [["your group", size], ["importance", imp], ["event capacity", cap], ["membership", round(mem, 2)]]
+    g = graph(f"Why this group? You {size} (imp {imp}) vs cap {cap} → {mem:.2f}",
+              x, 1, ticks, [line(y, f"group {size}", on=True)], GROUP_FORMULAS, values)
+    g["marker"] = {"x": float(cap), "y": float(round(mem, 3))}
+    return g
+
+
+def trip_why_graph(u, event, trip=None):
+    """Focused travel graph: distance vs travel score + event's distance dot."""
+    if not u.get("energy") or event is None:
+        return None
+    if trip is None:
+        trip = fionas_part.trip_for(event, u)
+    km = event.get("distance_km", trip.get("km", 0))
+    # reuse trip curve but focused view: same x as trip_graph
+    x = np.linspace(0, 60, 241)
+    events = [{"distance_km": v, "repeats": event.get("repeats", "weekly")} for v in x]
+    y = [fionas_part.score_distance(e, u, fionas_part.trip_for(e, u)) for e in events]
+    # membership at this event's distance
+    mem = float(fionas_part.score_distance(event, u, trip))
+    ticks = [[k, f"{k} km"] for k in (0, 10, 20, 30, 40, 60) if k <= 60]
+    values = [["your energy", u["energy"]["level"]], ["modes", ", ".join(u.get("modes") or ["walk"])],
+              ["event km", round(km, 1)], ["membership", round(mem, 2)], ["mode", trip.get("mode", "")]]
+    g = graph(f"Why this travel? {km:.1f} km via {trip.get('mode','?')} → {mem:.2f}",
+              x, 1, ticks, [line(np.array(y), "travel", on=True)], TRIP_FORMULAS, values)
+    g["marker"] = {"x": float(km), "y": float(mem)}
+    g["table"] = modes_table(u.get("modes"))
+    return g
+
+
 def graphs(u):
     """All graphs for the user's answers (same JSON as /api/search)."""
     result = {
