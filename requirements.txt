@@ -8,4 +8,6 @@ numpy
 matplotlib
 pandas
 scikit-fuzzy
+scipy
+networkx
 jupyter
