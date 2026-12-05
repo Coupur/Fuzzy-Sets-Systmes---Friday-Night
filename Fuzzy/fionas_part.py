@@ -141,7 +141,7 @@ def score_kids_ok(event, u, trip):
     k = u['kids_ok']
     # movie ratings as ages: G 0, PG 6, PG-13 12, R 16, NC-17 18
     event_age = RATING_AGE[event['rating']]
-    allowed_age = RATING_AGE[k['rating']]
+    allowed_age = k['age']
     return float(kids_ok_membership(event_age, k['importance'], x=at(allowed_age))[0])
 
 
@@ -171,21 +171,31 @@ def generous_or(mu):
     return float(1 - np.prod(1 - np.asarray(mu, float)))
 
 
-# Keywords: Marlene's -1..1 values are added up, so a missing keyword lowers the score
-# but can't make it 0 on its own (only if every keyword is missing and the importance is 10)
+def keyword_importances(u):
+    """The selected keywords with their importance (0-10): {keyword: importance}.
+    Keywords with importance 0 are left out. Works with a dict {keyword: importance}
+    and with the list of keywords + one importance for each one of them."""
+    kws = u.get('keywords')
+    if not kws:
+        return {}
+    if not isinstance(kws, dict):
+        kws = {k: u.get('keyword_importance', DEFAULT_WEIGHT) for k in kws}
+    return {k: imp for k, imp in kws.items() if imp > 0}
+
+
+# Keywords: Marlene's values are averaged, so a missing keyword lowers the score, and a missing
+# keyword with a high importance lowers it more. All there -> 1, none there -> 1 - average importance
 def score_keywords(event, u, trip):
-    if not u.get('keywords'):      # no keywords selected -> this criterion is left out
+    imps = keyword_importances(u)
+    if not imps: # no keywords selected
         return None
-    imp = u.get('keyword_importance', DEFAULT_WEIGHT)
-    if imp <= 0:
-        return None
-    beta = float(np.clip(imp / 10, 0, 1))
-    total = sum(keyword_fit(1 if k in event['keywords'] else 0, beta) for k in u['keywords'])
-    fit = total / len(u['keywords'])
+    betas = {k: float(np.clip(imp / 10, 0, 1)) for k, imp in imps.items()}    # slider 0-10 -> 0-1
+    total = sum(keyword_fit(1 if k in event['keywords'] else 0, b) for k, b in betas.items())
+    fit = total / len(betas)
+    beta = sum(betas.values()) / len(betas)
     return 1 + (fit - beta) / 2
 
 
-# All criteria that are scored
 SCORERS = {
     'money': score_money,
     'group size': score_group,
@@ -206,7 +216,8 @@ def weight(name, u, score):
     """The importance (0-10) of one criterion is used as the weight in the average.
     If the importance is 10 and the event doesn't fulfill the criterion, the weight is doubled (20)."""
     if name == 'keywords':
-        w = u.get('keyword_importance', DEFAULT_WEIGHT)
+        imps = keyword_importances(u)
+        w = sum(imps.values()) / len(imps) if imps else DEFAULT_WEIGHT # average of the keyword importances
     else:
         key = {'money': 'money', 'group size': 'group', 'kids_ok': 'kids_ok', 'energy': 'energy'}.get(name)
         w = u[key]['importance'] if key and u.get(key) else DEFAULT_WEIGHT
