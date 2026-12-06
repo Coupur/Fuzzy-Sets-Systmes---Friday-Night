@@ -1,14 +1,14 @@
 """
-Sam's part: how to get to an event, and the final ranking that puts everyone's scores together.
-app.py calls rank_events() with the answers from the page.
+Sam's part: how to get to an event (distance, best way to get there, cost) and how well
+that trip fits the user's energy. fionas_part.py uses plan_trip() and trip_score() in the ranking.
 """
 
 import math
 
 if __package__:
-    from Fuzzy.event_data import EVENTS, SAMPLE_USER, RATING_AGE
+    from Fuzzy.event_data import EVENTS, SAMPLE_USER
 else:
-    from event_data import EVENTS, SAMPLE_USER, RATING_AGE
+    from event_data import EVENTS, SAMPLE_USER
 
 
 # speed in km/h, wait in minutes, hassle = effort just for using it, effort per minute of travel
@@ -90,113 +90,12 @@ def trip_score(trip, energy_level, event):
     return match ** (1 - special)
 
 
-# imported down here because Fiona's file imports plan_trip from this one
-if __package__:
-    from Fuzzy import fionas_part, marlenes_part
-else:
-    import fionas_part, marlenes_part
-
-
-def read_curve(curve):
-    return float(curve[0])
-
-
-def time_score(event, times):
-    fits = marlenes_part.time_membership(event["start"])
-    return max(fits[t] for t in times if t in fits)
-
-
-def keyword_score(event, keywords, importance):
-    beta = importance / 10
-    scores = []
-    for k in keywords:
-        alpha = 1 if k in event["keywords"] else 0
-        scores.append(marlenes_part.keyword_membership(alpha, beta))
-    return max(scores)
-
-
-def geometric_mean(scores):
-    if not scores:
-        return 1.0
-    product = 1.0
-    for s in scores:
-        product *= s
-    return product ** (1 / len(scores))
-
-
-def score_event(event, answers, trip):
-    energy = answers.get("energy") or {"level": 3, "word": "okay", "importance": 5}
-    money = answers.get("money") or {"min": 0, "max": 200, "importance": 5}
-    group = answers.get("group") or {"size": 1, "importance": 5}
-    kids = answers.get("kids_ok")
-    times = answers.get("times") or []
-    keywords = answers.get("keywords") or []
-    keyword_importance = answers.get("keyword_importance", 5)
-    at = fionas_part.at
-
-    # a slider at 0 means "doesn't matter", so that score is left out
-    scores = {}
-    if times:
-        scores["time"] = time_score(event, times)
-
-    scores["trip"] = trip_score(trip, energy["level"], event)
-
-    if energy["importance"] > 0:
-        scores["vibe"] = marlenes_part.energy_membership(energy["word"], energy["importance"], event["energy"])
-
-    if money["importance"] > 0:
-        total = event["price"] + trip["cost_each"]
-        curve = fionas_part.money_membership(money["max"], money["importance"], money["min"], x=at(total))
-        scores["price"] = read_curve(curve)
-
-    if group["importance"] > 0:
-        curve = fionas_part.group_membership(group["size"], group["importance"], x=at(event["capacity"]))
-        scores["group"] = read_curve(curve)
-
-    # movie ratings turned into ages (PG -> 6, PG-13 -> 12, ...) for Fiona's kids function
-    if kids and kids["importance"] > 0:
-        event_age = RATING_AGE[event["rating"]]
-        allowed_age = RATING_AGE[kids["rating"]]
-        curve = fionas_part.kids_ok_membership(event_age, kids["importance"], x=at(allowed_age))
-        scores["kids"] = read_curve(curve)
-
-    if keywords and keyword_importance > 0:
-        scores["keywords"] = keyword_score(event, keywords, keyword_importance)
-
-    return scores
-
-
-def rank_events(answers, events=EVENTS):
-    origin = answers.get("from") or BERN
-    modes = answers.get("modes") or ["walk"]
-    group_size = (answers.get("group") or {}).get("size", 1)
-
-    results = []
-    for event in events:
-        if not marlenes_part.date_passes(event["date"], answers.get("dateFrom"), answers.get("dateTo")):
-            continue
-
-        trip = plan_trip(origin, modes, group_size, event)
-        scores = score_event(event, answers, trip)
-
-        results.append({
-            "name": event["name"],
-            "venue": event.get("venue", ""),
-            "date": event["date"],
-            "start": event["start"],
-            "price": event["price"],
-            "rating": event["rating"],
-            "score": round(geometric_mean(list(scores.values())), 2),
-            "scores": {k: round(v, 2) for k, v in scores.items()},
-            "total_cost": round(event["price"] + trip["cost_each"], 2),
-            "trip": trip,
-        })
-
-    results.sort(key=lambda r: r["score"], reverse=True)
-    return results
-
-
+# Run this file on its own to test it:  python Fuzzy/Samuels_Fuzzy_Functions.py
 if __name__ == "__main__":
-    for r in rank_events(SAMPLE_USER):
-        why = "  ".join(f"{k} {v:.2f}" for k, v in r["scores"].items())
-        print(f"{r['score']:.2f}  {r['name'][:30]:<30} {r['date']}  {why}")
+    group_size = SAMPLE_USER["group"]["size"]
+    energy_level = SAMPLE_USER["energy"]["level"]
+    for event in EVENTS:
+        trip = plan_trip(BERN, SAMPLE_USER["modes"], group_size, event)
+        score = trip_score(trip, energy_level, event)
+        print(f"{score:.2f}  {event['name'][:30]:<30} {trip['km']:>5} km  {trip['mode']:<6} "
+              f"{trip['minutes']:>3} min  CHF {trip['cost_each']:.2f}  ({event.get('repeats', '')})")
