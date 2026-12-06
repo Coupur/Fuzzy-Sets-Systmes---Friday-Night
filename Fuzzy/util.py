@@ -417,8 +417,6 @@ def evening_map(u):
     kinds    the three kinds of night: name and center [start, energy]
     you      level  = the user's energy
              core   = the times the user picked fully (time fit 1), [from, to] for each stretch
-             start  = centre of gravity of the time fit, the x of the user's point
-             kind   = how much that point belongs to each kind of night
     bubble   the alpha-cuts of "close to what I picked": alpha and polygons
     events   for each event: close (0-1), near = the closest point the user picked fully,
              hours / levels = how far the event is from it (+ = later / livelier)
@@ -428,7 +426,6 @@ def evening_map(u):
     t_fit = time_fit_curve(u)
     e_fit = energy_level_curve(level, importance)
     core = [[round(float(T[a]), 2), round(float(T[b]), 2)] for a, b in stretches(t_fit > 1 - 1e-9)]
-    start = float(np.sum(T * t_fit) / np.sum(t_fit))
 
     events = {}
     for e in EVENTS:
@@ -441,7 +438,7 @@ def evening_map(u):
 
     return {
         "kinds": [{"name": n, "center": c} for n, c in zip(clusters.KINDS, clusters.CENTERS)],
-        "you": {"level": level, "core": core, "start": round(start, 2), "kind": clusters.kind_of(start, level)},
+        "you": {"level": level, "core": core},
         "bubble": [{"alpha": a, "shapes": alpha_cut(a, t_fit, e_fit)} for a in BUBBLE],
         "events": events,
     }
