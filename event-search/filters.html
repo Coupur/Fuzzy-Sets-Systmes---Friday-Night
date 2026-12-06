@@ -300,7 +300,6 @@
   .map-box { margin-top: 16px; }
   .map-box > summary { cursor: pointer; font-size: 14px; color: var(--muted); }
   .map-wide { width: min(760px, calc(100vw - 48px)); margin-left: calc(50% - min(380px, 50vw - 24px)); }
-  .map-wide > .note:first-child { margin-top: 12px; }
   .map-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
   .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .map-legend svg { overflow: visible; }
@@ -596,13 +595,8 @@
     <details class="map-box" id="mapBox" hidden>
       <summary>Show the evening map</summary>
       <div class="map-wide">
-        <p class="note" id="mapYou"></p>
         <div class="map-legend" id="mapLegend"></div>
         <div class="map" id="eveningMap"></div>
-        <p class="note">Each dot is an event: click it for tickets. The colour is its kind of night, found with
-          fuzzy c-means on start time and energy (hollow: in between, no kind over 50%). The grey bubble is
-          what you picked: closeness = time fit × energy fit, the same scores as on the event page.
-          Events outside the 50% line are faded.</p>
         <details class="map-list">
           <summary>Show as a list, closest first</summary>
           <div class="map-scroll">
@@ -1457,15 +1451,8 @@
     });
     if (mapDots.length) mapDots[0].circle.setAttribute("tabindex", 0);
 
-    // above the map: which kind of night the user's pick is closest to, and the legend
+    // above the map: the legend
     const names = mapData.kinds.map(k => k.name);
-    const [first, second] = you.kind.map((u, k) => [u, k]).sort((a, b) => b[0] - a[0]);
-    const close = mapDots.filter(d => d.m.close >= 0.5).length;
-    $("mapYou").textContent = (first[0] >= 0.5
-        ? `What you picked is closest to: ${names[first[1]]} (${percent(first[0])}).`
-        : `What you picked sits between ${names[first[1]]} (${percent(first[0])}) and ${names[second[1]]} (${percent(second[0])}).`)
-      + ` ${close} of ${mapDots.length} events are close to it (inside the 50% line).`;
-
     const item = (mark, text) => { const s = el("span"); s.append(swatch(mark), text); return s; };
     $("mapLegend").replaceChildren(
       ...names.map((name, k) => item(svgEl("circle", { class: "k" + k, r: 5 }), name)),
