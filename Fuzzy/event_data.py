@@ -310,8 +310,7 @@ SAMPLE_USER = dict(
     money=dict(max=40, min=0, importance=4),
     group=dict(size=6, importance=4),
     kids_ok=dict(rating='PG', age=10, importance=3),   # None if no kids come (age: for Fiona's rank)
-    keywords=['social', 'quiet'],         # [] if no keywords are selected
-    keyword_importance=5,
+    keywords={'social': 5, 'quiet': 5},   # {keyword: importance 0-10}, {} if no keywords are selected
     modes=['walk', 'public'],
 )
 
