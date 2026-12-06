@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify, send_from_directory
-from Fuzzy import fionas_part, util
+from Fuzzy import clusters, fionas_part, util
 from Fuzzy.event_data import EVENTS
 
 app = Flask(__name__, static_folder="event-search")
@@ -22,6 +22,8 @@ def for_page(row):
         "rating": event["rating"],
         "capacity": event["capacity"],
         "keywords": event["keywords"],
+        "energy": event["energy"],
+        "kind": clusters.KIND_OF[event["name"]],   # membership in each kind of night
         "score": round(row["relevance"], 2),
         "scores": {SCORE_NAMES[k]: round(row[k], 2) for k in SCORE_NAMES if k in row},
         "total_cost": row["total_cost"],
@@ -67,8 +69,13 @@ def explain():
         "price": util.price_why_graph(filt, ev, trip),
         "group": util.group_why_graph(filt, ev),
         "trip": util.trip_why_graph(filt, ev, trip),
-        "kids": util.kids_graph(filt) if filt.get("kids_ok") else None,
+        "kids": util.kids_why_graph(filt, ev),
     })
+
+
+@app.route("/api/map", methods=["POST"])
+def evening_map():
+    return jsonify(util.evening_map(request.get_json()))
 
 
 if __name__ == "__main__":

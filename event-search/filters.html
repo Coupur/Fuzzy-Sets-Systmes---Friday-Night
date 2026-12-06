@@ -13,6 +13,10 @@
     --field: #f2f2f2;
     --accent: #2f6fdf;
     --accent-soft: #e6eefc;
+    /* the three kinds of night on the evening map (checked for colour blindness) */
+    --kind-0: #257de0;
+    --kind-1: #f47230;
+    --kind-2: #00b894;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -23,6 +27,9 @@
       --field: #262626;
       --accent: #5b8ef0;
       --accent-soft: #1e2a42;
+      --kind-0: #338ced;
+      --kind-1: #e76624;
+      --kind-2: #00a888;
     }
   }
 
@@ -280,9 +287,75 @@
   .graph .curve { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.6; }
   .graph .curve.on { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; opacity: 1; }
   .graph .cursor { stroke: var(--muted); }
+  /* "Why am I seeing this?" on the ticket page: the event's dot on the user's curve */
+  .graph .marker { stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.45; }
+  .graph .dot { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
+  .graph .mlabel { fill: var(--text); font-weight: 600; }
+  .why-hint { margin: -4px 0 12px; }
   .graph table { margin-top: 12px; border-collapse: collapse; font-size: 13px; }
   .graph th, .graph td { padding: 4px 12px 4px 0; text-align: left; vertical-align: top; }
   .graph th { color: var(--muted); font-weight: 400; }
+
+  /* evening map: wider than the list, centred on it */
+  .map-box { margin-top: 16px; }
+  .map-box > summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+  .map-wide { width: min(760px, calc(100vw - 48px)); margin-left: calc(50% - min(380px, 50vw - 24px)); }
+  .map-wide > .note:first-child { margin-top: 12px; }
+  .map-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
+  .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .map-legend svg { overflow: visible; }
+  .map { position: relative; }
+  .map svg { display: block; }
+  .map text { fill: var(--muted); font-size: 12px; }
+  .map .grid { stroke: var(--track); }
+  .map .bubble { fill: var(--text); fill-opacity: 0.05; }
+  .map .ring { fill: none; stroke: var(--text); stroke-opacity: 0.55; stroke-dasharray: 4 3; }
+  .map .ring-label { font-size: 11px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .map .you { stroke: var(--text); stroke-opacity: 0.75; stroke-width: 2.5; stroke-linecap: round; }
+  .map .you-label { fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .map .center { stroke: var(--bg); stroke-width: 1.5; }
+  .map .kind-label { fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .map .dot { stroke: var(--bg); stroke-width: 2; cursor: pointer; }
+  .map .dot.far { opacity: 0.3; }
+  @media (prefers-color-scheme: dark) { .map .dot.far { opacity: 0.42; } }
+  .map .dot.hover, .map .dot:focus-visible { opacity: 1; stroke: var(--text); stroke-width: 2.5; outline: none; }
+  .map .gap-line { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .map .gap-end { fill: var(--text); }
+  .k0 { fill: var(--kind-0); }
+  .k1 { fill: var(--kind-1); }
+  .k2 { fill: var(--kind-2); }
+  .dot.hollow, .swatch.hollow { fill: var(--bg); stroke-width: 2.5; }
+  .hollow.k0 { stroke: var(--kind-0); }
+  .hollow.k1 { stroke: var(--kind-1); }
+  .hollow.k2 { stroke: var(--kind-2); }
+  .map-tip {
+    position: absolute; z-index: 1; width: 250px; box-sizing: border-box; pointer-events: none;
+    padding: 10px 12px; font-size: 13px;
+    background: var(--bg); border: 1px solid var(--track); border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+  .map-tip strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .map-tip .meta { margin: 0 0 6px; }
+  .map-tip .big { font-weight: 700; }
+  .map-tip .kinds { margin-top: 6px; color: var(--muted); }
+  .map-list { margin-top: 12px; }
+  .map-list summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+  .map-scroll { overflow-x: auto; }
+  .map-table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14px; }
+  .map-table th { color: var(--muted); font-weight: 400; text-align: left; }
+  .map-table th, .map-table td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--track); vertical-align: top; }
+  .map-table td:nth-child(2) { font-variant-numeric: tabular-nums; }
+  .map-table td:nth-child(4) { white-space: nowrap; }
+  .map-table .link { padding: 0; font-size: 14px; text-align: left; white-space: normal; }
+
+  /* kind of night on the event page: a thin bar split into the three kinds */
+  .kind-bar { display: flex; gap: 2px; height: 8px; margin-bottom: 10px; }
+  .kind-bar span:first-child { border-radius: 4px 0 0 4px; }
+  .kind-bar span:last-child { border-radius: 0 4px 4px 0; }
+  .kind-bar span:only-child { border-radius: 4px; }
+  .kind-words { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+  .kind-words span { display: inline-flex; align-items: center; gap: 6px; }
+  .kind-words b { font-weight: 600; }
 
   /* calendar */
   .cal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 8px; }
@@ -519,6 +592,28 @@
       <button type="button" class="link" id="edit">Change answers</button>
     </div>
     <p class="note" id="summary"></p>
+    <!-- evening map: x = start time, y = energy, colour = kind of night (Fuzzy/clusters.py) -->
+    <details class="map-box" id="mapBox" hidden>
+      <summary>Show the evening map</summary>
+      <div class="map-wide">
+        <p class="note" id="mapYou"></p>
+        <div class="map-legend" id="mapLegend"></div>
+        <div class="map" id="eveningMap"></div>
+        <p class="note">Each dot is an event: click it for tickets. The colour is its kind of night, found with
+          fuzzy c-means on start time and energy (hollow: in between, no kind over 50%). The grey bubble is
+          what you picked: closeness = time fit × energy fit, the same scores as on the event page.
+          Events outside the 50% line are faded.</p>
+        <details class="map-list">
+          <summary>Show as a list, closest first</summary>
+          <div class="map-scroll">
+            <table class="map-table">
+              <thead><tr><th>Event</th><th>Close</th><th>How far from what you picked</th><th>Kind of night</th></tr></thead>
+              <tbody id="mapList"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </details>
     <section id="greatBox" class="group"><h3>Great for you</h3><ol class="results" id="greatList"></ol></section>
     <section id="okBox" class="group"><h3>Could work</h3><ol class="results" id="okList"></ol></section>
     <p class="note" id="nothing" hidden>Nothing fits well. Try other dates or change your answers.</p>
@@ -553,8 +648,16 @@
 
         <section class="ev-section" id="evFitSection">
           <h2>How well it fits you</h2>
+          <p class="note why-hint">Why am I seeing this? Click a score to see where this event sits on your curve.</p>
           <dl class="facts" id="evFit"></dl>
           <div id="evExplain" class="graph" hidden style="margin-top:16px"></div>
+        </section>
+
+        <section class="ev-section" id="evKindBox" hidden>
+          <h2>Kind of night</h2>
+          <div class="kind-bar" id="evKindBar"></div>
+          <p class="kind-words" id="evKind"></p>
+          <p class="note" id="evClose"></p>
         </section>
       </div>
 
@@ -856,7 +959,19 @@
     const ticks = g.ticks.map(([x, text]) => `<text x="${px(x)}" y="${H - 6}" text-anchor="middle">${text}</text>`);
     const curves = g.lines.map(l => `<polyline class="curve on" points="${l.y.map((y, i) => px(g.x[i]) + "," + py(y)).join(" ")}"/>`);
     const m = g.marker;
-    const marker = m ? `<line class="marker" x1="${px(m.x)}" x2="${px(m.x)}" y1="${py(0)}" y2="${py(m.y)}"/><line class="marker" x1="${left}" x2="${px(m.x)}" y1="${py(m.y)}" y2="${py(m.y)}" style="stroke-dasharray:2 4"/><circle class="dot" cx="${px(m.x)}" cy="${py(m.y)}" r="6" fill="var(--warm)" stroke="#fff" stroke-width="1.5"/><text class="mlabel" x="${px(m.x)}" y="${py(m.y) - 9}">${Math.round(m.y*100)}%</text>` : "";
+    let marker = "";
+    if (m) {
+      const mx = px(m.x), my = py(m.y);
+      // the % above the dot. At the top there is no room (it would be cut off), so it goes under the dot,
+      // beside the dashed line instead of on it, on the side with more room
+      const low = my - 10 < 14, onLeft = mx < (left + W - right) / 2;
+      const label = low ? `x="${onLeft ? mx + 8 : mx - 8}" y="${my + 20}" text-anchor="${onLeft ? "start" : "end"}"`
+                        : `x="${Math.min(W - 16, Math.max(left + 16, mx))}" y="${my - 10}" text-anchor="middle"`;
+      marker = `<line class="marker" x1="${mx}" x2="${mx}" y1="${py(0)}" y2="${my}"/>`
+             + `<line class="marker" x1="${left}" x2="${mx}" y1="${my}" y2="${my}" style="stroke-dasharray:2 4"/>`
+             + `<circle class="dot" cx="${mx}" cy="${my}" r="6"/>`
+             + `<text class="mlabel" ${label}>${Math.round(m.y * 100)}%</text>`;
+    }
     box.innerHTML = `<div class="graph-title">${g.title}</div>
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.title}">${grid.join("")}${ticks.join("")}${curves.join("")}${marker}<line class="cursor" y1="${top}" y2="${H - bottom}" visibility="hidden"/></svg>
       ${g.formulas.map(formulaHtml).join("")}
@@ -984,7 +1099,6 @@
     drawWhyGraph(box, g, key);
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
-  async function toggleEnergyExplain() { return toggleWhy("energy"); }
   function showEvent(ev) {
     shown = { ev, count: Math.min(getFilters().group.size, ev.capacity) };   // start with the group size
     $("evExplain").hidden = true;
@@ -1015,15 +1129,14 @@
 
     facts("evFit", [["Match", Math.round(ev.score * 100) + "%"],
                     ...Object.entries(ev.scores).map(([k, v]) => [SCORE_LABEL[k] || k, Math.round(v * 100) + "%"])]);
+    showKind(ev);
     // make rows clickable -> focused why-graph (simple, like notebooks)
     const WHY_KEY = { "Energy": "energy", "Time": "time", "Price": "price", "Group size": "group", "Travel": "trip", "Kids": "kids" };
     for (const dt of document.querySelectorAll("#evFit dt")) {
       const label = dt.textContent.trim();
       const key = WHY_KEY[label];
       if (!key) continue;
-      // only if this score is in the event and we have a why graph for it
-      const hasScore = ev.scores[SCORE_LABEL[key] ? Object.keys(SCORE_LABEL).find(k => SCORE_LABEL[k]===label) : key] !== undefined || ev.scores[label] !== undefined || label in ev.scores || true;
-      // still make clickable - backend will return null if not applicable, we show message
+      // backend will return null if not applicable, we show message
       const dd = dt.nextElementSibling;
       const handler = () => toggleWhy(key);
       dt.style.cursor = "pointer";
@@ -1071,6 +1184,7 @@
   $("backToResults").addEventListener("click", () => {
     backToList();
     $("resultsPage").hidden = false;
+    drawMap();   // the window may have changed size meanwhile
   });
 
   // the score put back into words: alpha-cuts at 0.8 and 0.5
@@ -1098,6 +1212,306 @@
     $("ruledOut").hidden = out.length === 0;
     $("ruledOutTitle").textContent = `${out.length} ruled out`;
     $("ruledOutList").replaceChildren(...out.map(eventRow));
+    drawMap();
+  }
+
+  // ---------- evening map ----------
+  // app.py sends the kinds of night, the bubble of what the user picked and how close each event
+  // is to it (Fuzzy/util.py, evening_map). This only draws them: x = start time, y = energy.
+  let lastEvents = [];   // lastFilters (the answers of the last search) is further up, the why-graphs use it too
+  let mapData = null, mapRequest = 0;
+
+  async function loadMap(filters) {
+    const mine = ++mapRequest;
+    mapData = null;
+    try {
+      const res = await fetch("/api/map", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(filters),
+      });
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      if (mine !== mapRequest) return;   // a newer answer is on its way
+      mapData = data;
+      $("mapBox").hidden = false;
+      drawMap();
+    } catch {
+      if (mine === mapRequest) $("mapBox").hidden = true;   // back end not running: no map
+    }
+  }
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs = {}, text) {
+    const e = document.createElementNS(SVG_NS, tag);
+    for (const name in attrs) e.setAttribute(name, attrs[name]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function swatch(mark) {   // a small picture for the legend and the lists
+    const s = svgEl("svg", { width: 16, height: 14, viewBox: "-8 -7 16 14", "aria-hidden": "true" });
+    s.append(mark);
+    return s;
+  }
+  const kindDot = k => swatch(svgEl("circle", { class: "k" + k, r: 5 }));
+  const percent = x => Math.round(x * 100) + "%";
+  const mainKind = kind => kind.indexOf(Math.max(...kind));
+
+  function duration(hours) {   // 1.5 -> "1 h 30 min"
+    const h = Math.floor(hours + 1e-6), min = Math.round((hours - h) * 60);
+    return [h && h + " h", min && min + " min"].filter(Boolean).join(" ");
+  }
+
+  // how far an event is from what the user picked, in words
+  function howFar(m) {
+    const words = [];
+    if (lastFilters.times.length) {
+      const h = Math.abs(m.hours);
+      words.push(h < 0.01 ? "starts in your times" : `starts ${duration(h)} ${m.hours > 0 ? "after" : "before"} your times`);
+    }
+    const lv = Math.round(m.levels * 2) / 2, n = Math.abs(lv);
+    words.push(lv === 0 ? "same energy as you"
+      : `${n === 0.5 ? "half a level" : n + (n === 1 ? " level" : " levels")} ${lv > 0 ? "livelier" : "calmer"} than you`);
+    return words.join(", ");
+  }
+
+  const MAP_T = [14.6, 24.2], MAP_E = [0.55, 5.45];   // a little wider than 15-24 h and energy 1-5
+  let mapDots = [], hovered = null;
+
+  function drawMap() {
+    const box = $("eveningMap");
+    const W = box.clientWidth;
+    if (!mapData || !lastEvents.length || !W) return;   // closed or not loaded yet
+    const H = Math.round(Math.min(460, Math.max(320, W * 0.58)));
+    const left = 64, right = 16, top = 12, bottom = 46;
+    const px = t => left + (t - MAP_T[0]) / (MAP_T[1] - MAP_T[0]) * (W - left - right);
+    const py = e => top + (MAP_E[1] - e) / (MAP_E[1] - MAP_E[0]) * (H - top - bottom);
+    const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "group",
+                               "aria-label": "Evening map: events by start time and energy" });
+    const add = (tag, attrs, text) => svg.appendChild(svgEl(tag, attrs, text));
+    const tip = el("div", "map-tip");
+    tip.hidden = true;
+    hovered = null;
+    box.replaceChildren(svg, tip);   // in the page from the start, so the labels can be measured
+
+    // grid: every hour, and Marlene's energy words
+    for (let h = 15; h <= 24; h++) add("line", { class: "grid", x1: px(h), x2: px(h), y1: top, y2: H - bottom });
+    ENERGY_WORDS.forEach((word, i) => {
+      add("line", { class: "grid", x1: left, x2: W - right, y1: py(i + 1), y2: py(i + 1) });
+      add("text", { x: left - 10, y: py(i + 1) + 4, "text-anchor": "end" }, word);
+    });
+    for (const h of [15, 18, 21, 24]) add("text", { x: px(h), y: H - bottom + 18, "text-anchor": "middle" }, h + ":00");
+    for (const [h, word] of [[16.5, "early evening"], [19.5, "evening"], [22.5, "night"]])
+      add("text", { x: px(h), y: H - bottom + 36, "text-anchor": "middle" }, word);
+
+    // the bubble: the alpha-cuts of "close to what I picked" on top of each other, lines at 80% and 50%
+    const path = shape => "M" + shape.map(([t, e]) => px(t).toFixed(1) + "," + py(e).toFixed(1)).join("L") + "Z";
+    for (const cut of mapData.bubble)
+      for (const shape of cut.shapes) add("path", { class: "bubble", d: path(shape) });
+    for (const cut of mapData.bubble.filter(c => c.alpha === 0.5 || c.alpha === 0.8))
+      for (const shape of cut.shapes) add("path", { class: "ring", d: path(shape) });
+
+    // what the user picked: their energy, across the times that fit fully (|----|)
+    const you = mapData.you, yl = py(you.level);
+    for (const [a, b] of you.core) {
+      add("line", { class: "you", x1: px(a), x2: px(b), y1: yl, y2: yl });
+      for (const x of [px(a), px(b)]) add("line", { class: "you", x1: x, x2: x, y1: yl - 7, y2: yl + 7 });
+    }
+
+    // the events, sorted by time for the arrow keys
+    mapDots = lastEvents.filter(ev => mapData.events[ev.name])
+      .map(ev => ({ ev, m: mapData.events[ev.name], x: px(ev.start), y: py(ev.energy) }))
+      .sort((a, b) => a.ev.start - b.ev.start || a.ev.energy - b.ev.energy || a.ev.name.localeCompare(b.ev.name));
+    // events at the same time and energy go in a little circle around their spot
+    const spots = {};
+    for (const d of mapDots) (spots[d.ev.start + "|" + d.ev.energy] ||= []).push(d);
+    for (const same of Object.values(spots)) {
+      if (same.length < 2) continue;
+      const ring = 7.5 / Math.sin(Math.PI / same.length);   // neighbours 15 px apart
+      same.forEach((d, i) => {
+        const angle = Math.PI + 2 * Math.PI * i / same.length;
+        d.x += ring * Math.cos(angle);
+        d.y += ring * Math.sin(angle);
+      });
+    }
+
+    const gapLayer = add("g", {});   // the dashed "how far" line, under the dots
+    // faded ones first, so the close ones are drawn on top
+    for (const d of [...mapDots].sort((a, b) => a.m.close - b.m.close)) {
+      const k = mainKind(d.ev.kind);
+      const kind = Math.max(...d.ev.kind) < 0.5 ? " hollow" : "";
+      const far = d.m.close < 0.5 ? " far" : "";
+      d.circle = add("circle", { class: `dot k${k}${kind}${far}`, cx: d.x, cy: d.y, r: 6, tabindex: -1, role: "link",
+        "aria-label": `${d.ev.name}, ${longDate(d.ev.date)} ${clock(d.ev.start)}, ${mapData.kinds[k].name}, `
+                      + `${percent(d.m.close)} close to what you picked. Open for tickets` });
+    }
+
+    // the kinds of night: a diamond on each center, the name on the half-row next to it (no events there)
+    const labels = mapData.kinds.map((kind, k) => {
+      const [t, e] = kind.center, x = px(t), y = py(e);
+      add("path", { class: "center k" + k, d: `M${x},${y - 6}L${x + 6},${y}L${x},${y + 6}L${x - 6},${y}Z` });
+      const flip = x + 10 + kind.name.length * 7 > W - right;
+      return add("text", { class: "kind-label", x: flip ? x - 10 : x + 10, y: py(Math.floor(e) + 0.5) + 4,
+                           "text-anchor": flip ? "end" : "start" }, kind.name);
+    });
+
+    // "You": the first place next to the |----| that covers no event and no name
+    const taken = [...labels.map(t => t.getBBox()),
+                   ...mapDots.map(d => ({ x: d.x - 8, y: d.y - 8, width: 16, height: 16 }))];
+    const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const [a, b] = you.core[0];
+    const youLabel = add("text", { class: "you-label" }, "You");
+    const places = [[px(a), yl - 12, "start"], [px(a), yl + 21, "start"], [px(b), yl - 12, "end"], [px(b), yl + 21, "end"],
+                    [px(a) - 10, yl + 4, "end"], [px(b) + 10, yl + 4, "start"]];
+    for (const [x, y, anchor] of [...places, places[0]]) {
+      Object.entries({ x, y, "text-anchor": anchor }).forEach(([k, v]) => youLabel.setAttribute(k, v));
+      const r = youLabel.getBBox();
+      const inside = r.x >= left - 4 && r.x + r.width <= W - right && r.y >= top && r.y + r.height <= H - bottom;
+      if (inside && !taken.some(t => overlaps(r, t))) break;
+    }
+
+    function showTip(d) {
+      const ev = d.ev, m = d.m;
+      const closeLine = el("div");
+      closeLine.append(el("span", "big", percent(m.close)), " close to what you picked");
+      const kinds = el("div", "kinds");
+      kinds.append(...ev.kind.map((u, k) => [u, k]).sort((a, b) => b[0] - a[0])
+        .map(([u, k], i) => [i ? " · " : "", mapData.kinds[k].name + " " + percent(u)]).flat());
+      tip.replaceChildren(
+        el("strong", "", ev.name),
+        el("div", "meta", `${longDate(ev.date)}, ${clock(ev.start)} · ${ev.price === 0 ? "Free" : chf(ev.price)}`),
+        closeLine,
+        el("div", "", howFar(m)),
+        kinds,
+        el("div", "kinds", ev.score === 0 ? "Ruled out by your answers · click for details"
+                                          : `Match ${percent(ev.score)} · click for tickets`));
+      tip.hidden = false;
+      // on the side away from the "how far" line, so the line stays visible
+      const w = tip.offsetWidth, h = tip.offsetHeight, x0 = px(m.near[0]), y0 = py(m.near[1]);
+      const fitsLeft = d.x - 14 - w >= 0, fitsRight = d.x + 14 + w <= W;
+      const goLeft = x0 > d.x + 1 ? fitsLeft : !fitsRight;
+      let y = d.y - 20;
+      if ((goLeft && x0 < d.x - 1) || (!goLeft && x0 > d.x + 1))   // no room away from it: above or below the line
+        y = y0 >= d.y ? d.y - h - 12 : d.y + 12;
+      tip.style.left = Math.max(0, goLeft ? d.x - 14 - w : d.x + 14) + "px";
+      tip.style.top = Math.max(0, Math.min(y, H - h)) + "px";
+    }
+
+    function hover(d) {
+      if (hovered) {
+        hovered.circle.classList.remove("hover");
+        hovered.circle.setAttribute("r", 6);
+      }
+      hovered = d;
+      gapLayer.replaceChildren();
+      svg.style.cursor = d ? "pointer" : "";
+      if (!d) { tip.hidden = true; return; }
+      d.circle.classList.add("hover");
+      d.circle.setAttribute("r", 8);
+      // from the closest point the user picked fully to the event
+      const x0 = px(d.m.near[0]), y0 = py(d.m.near[1]);
+      if (Math.hypot(d.x - x0, d.y - y0) > 10)
+        gapLayer.append(svgEl("line", { class: "gap-line", x1: x0, y1: y0, x2: d.x, y2: d.y }),
+                        svgEl("circle", { class: "gap-end", cx: x0, cy: y0, r: 3 }));
+      showTip(d);
+    }
+
+    // mouse: the closest dot within 20 px, so nobody has to hit a 12 px dot exactly
+    function nearestDot(e) {
+      const r = svg.getBoundingClientRect();
+      let best = null, bestDistance = 20;
+      for (const d of mapDots) {
+        const distance = Math.hypot(d.x - (e.clientX - r.left), d.y - (e.clientY - r.top));
+        if (distance < bestDistance) { best = d; bestDistance = distance; }
+      }
+      return best;
+    }
+    svg.addEventListener("pointermove", e => { const d = nearestDot(e); if (d !== hovered) hover(d); });
+    svg.addEventListener("pointerleave", () => hover(null));
+    svg.addEventListener("click", e => { const d = nearestDot(e); if (d) showEvent(d.ev); });
+
+    // keyboard: one tab stop, the arrow keys go from event to event (by start time), Enter opens it
+    function focusDot(i) {
+      i = (i + mapDots.length) % mapDots.length;
+      mapDots.forEach((d, n) => d.circle.setAttribute("tabindex", n === i ? 0 : -1));
+      mapDots[i].circle.focus();
+    }
+    mapDots.forEach((d, i) => {
+      d.circle.addEventListener("focus", () => hover(d));
+      d.circle.addEventListener("blur", () => hover(null));
+      d.circle.addEventListener("keydown", e => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (step) { e.preventDefault(); focusDot(i + step); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showEvent(d.ev); }
+      });
+    });
+    if (mapDots.length) mapDots[0].circle.setAttribute("tabindex", 0);
+
+    // above the map: which kind of night the user's pick is closest to, and the legend
+    const names = mapData.kinds.map(k => k.name);
+    const [first, second] = you.kind.map((u, k) => [u, k]).sort((a, b) => b[0] - a[0]);
+    const close = mapDots.filter(d => d.m.close >= 0.5).length;
+    $("mapYou").textContent = (first[0] >= 0.5
+        ? `What you picked is closest to: ${names[first[1]]} (${percent(first[0])}).`
+        : `What you picked sits between ${names[first[1]]} (${percent(first[0])}) and ${names[second[1]]} (${percent(second[0])}).`)
+      + ` ${close} of ${mapDots.length} events are close to it (inside the 50% line).`;
+
+    const item = (mark, text) => { const s = el("span"); s.append(swatch(mark), text); return s; };
+    $("mapLegend").replaceChildren(
+      ...names.map((name, k) => item(svgEl("circle", { class: "k" + k, r: 5 }), name)),
+      item(svgEl("circle", { r: 4.5, fill: "none", stroke: "currentColor", "stroke-width": 2 }), "in between"),
+      item(svgEl("path", { d: "M0,-6L6,0L0,6L-6,0Z", fill: "currentColor" }), "center of a kind"),
+      item(svgEl("path", { d: "M-7,-5V5M-7,0H7M7,-5V5", stroke: "var(--text)", "stroke-opacity": 0.75, "stroke-width": 2,
+                           fill: "none", "stroke-linecap": "round" }), "you: your energy at your times"),
+      item(svgEl("line", { x1: -8, x2: 8, stroke: "currentColor", "stroke-dasharray": "4 3" }), "80% and 50% close"),
+    );
+
+    // the same as a list, closest first
+    $("mapList").replaceChildren(...[...mapDots].sort((a, b) => b.m.close - a.m.close || a.ev.start - b.ev.start).map(d => {
+      const open = el("button", "link", d.ev.name);
+      open.type = "button";
+      open.addEventListener("click", () => showEvent(d.ev));
+      const k = mainKind(d.ev.kind);
+      const kindCell = el("td");
+      kindCell.append(kindDot(k), ` ${names[k]} ${percent(d.ev.kind[k])}`);
+      const nameCell = el("td");
+      nameCell.append(open);
+      const row = el("tr");
+      row.append(nameCell, el("td", "", percent(d.m.close)), el("td", "", howFar(d.m)), kindCell);
+      return row;
+    }));
+  }
+
+  $("mapBox").addEventListener("toggle", drawMap);
+  // only redraw when the width changes: phones also fire "resize" while scrolling
+  let resizeFrame = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      const svg = $("eveningMap").querySelector("svg");
+      if (!svg || Number(svg.getAttribute("width")) !== $("eveningMap").clientWidth) drawMap();
+    });
+  });
+
+  // event page: the event's kind of night, and how close it is to what the user picked
+  function showKind(ev) {
+    $("evKindBox").hidden = !mapData;
+    if (!mapData) return;
+    const names = mapData.kinds.map(k => k.name);
+    const parts = ev.kind.map((u, k) => [u, k]);
+    $("evKindBar").replaceChildren(...parts.filter(([u]) => u >= 0.01).map(([u, k]) => {
+      const part = el("span");
+      part.style.flex = `${u} 1 0%`;
+      part.style.background = `var(--kind-${k})`;
+      return part;
+    }));
+    $("evKind").replaceChildren(...[...parts].sort((a, b) => b[0] - a[0]).map(([u, k], i) => {
+      const word = el("span");
+      word.append(kindDot(k), i === 0 ? el("b", "", names[k]) : names[k], " " + percent(u));
+      return word;
+    }));
+    const m = mapData.events[ev.name];
+    $("evClose").textContent = m ? `Close to what you picked: ${percent(m.close)} (${howFar(m)}).` : "";
   }
 
   function summaryText(f) {
@@ -1109,6 +1523,7 @@
   async function search() {
     const filters = getFilters();
     lastFilters = filters;
+    loadMap(filters);   // at the same time as the list, drawn when both are there
     const out = $("output");
     $("filtersPage").hidden = true;
     $("resultsPage").hidden = false;

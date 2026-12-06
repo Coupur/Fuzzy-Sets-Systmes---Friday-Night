@@ -23,13 +23,22 @@ trip (distance, best way to get there, cost and effort compared to your energy) 
 "How much it matters" slider changes how strict that membership function is. Fiona's relevance
 score multiplies all the scores together, and the events are shown best first.
 
+The results page also has an evening map: every event by start time and energy, coloured by its
+kind of night (calm evening, out and about, big night out), found with fuzzy c-means. A grey bubble
+shows what you picked (time fit x energy fit), so you can see which events are close to it and how
+far away the others are. Click a dot to get to the event's tickets.
+
+"Why am I seeing this?" (Marlene's): on an event's page, click a score under "How well it fits you"
+to see that membership function with a dot where this event sits on your curve.
+
 app.py                             connects the website to the Python code
 event-search/filters.html          the website
 Fuzzy/event_data.py                all events (made up and real Bern events)
 Fuzzy/marlenes_part.py             energy, time, keyword and date functions
 Fuzzy/fionas_part.py               money, group size and kids functions, and the ranking
 Fuzzy/Samuels_Fuzzy_Functions.py   trip planning (distance, transport, effort)
-Fuzzy/util.py                      points for the membership graphs on the website
+Fuzzy/clusters.py                  the three kinds of night (fuzzy c-means) for the evening map
+Fuzzy/util.py                      points for the membership graphs, the "why" graphs and the evening map on the website
 notebooks/                         the notebooks with plots of the membership functions
 
 Each file in Fuzzy/ (except util.py) can be run on its own to test it, for example: python Fuzzy/fionas_part.py
