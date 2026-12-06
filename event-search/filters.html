@@ -482,7 +482,7 @@
         <label><input type="checkbox" name="keyword" value="made for kids"> Made for kids</label>
         <label><input type="checkbox" name="keyword" value="made for pets"> Made for pets</label>
       </div>
-      <fieldset class="matters" data-name="keywordImp"></fieldset>
+      <div id="keywordImportances"></div>
     </section>
     </div>
 
@@ -725,14 +725,25 @@
   setupSlider($("group"), size => showWord($("group"), groupText(size)));
   setupSlider($("kidAge"), age => showWord($("kidAge"), age === 0 ? "Under 1" : age === 1 ? "1 year" : age + " years"));
 
-  // "how much does it matter?" as four words, each one stands for an importance 0-10
   const MATTERS = [["Doesn't matter", 0], ["Nice to have", 3], ["Important", 7], ["Must", 10]];
-  for (const box of document.querySelectorAll(".matters")) {
-    box.innerHTML = "<legend>How much does it matter?</legend>" + MATTERS.map(([word, value]) =>
+  function fillMatters(box, legend = "How much does it matter?") {
+    box.innerHTML = `<legend>${legend}</legend>` + MATTERS.map(([word, value]) =>
       `<label><input type="radio" name="${box.dataset.name}" value="${value}"${value === 7 ? " checked" : ""}><span>${word}</span></label>`
     ).join("");
   }
+  for (const box of document.querySelectorAll(".matters")) fillMatters(box);
   const importance = name => Number(document.querySelector(`input[name="${name}"]:checked`).value);
+
+  // one "how much does it matter?" per keyword, only shown while the keyword is ticked
+  for (const checkbox of document.querySelectorAll('input[name="keyword"]')) {
+    const box = document.createElement("fieldset");
+    box.className = "matters";
+    box.dataset.name = "kwImp-" + checkbox.value;
+    box.style.display = "none";
+    fillMatters(box, `How much does "${checkbox.value}" matter?`);
+    $("keywordImportances").append(box);
+    checkbox.addEventListener("change", () => { box.style.display = checkbox.checked ? "" : "none"; });
+  }
 
   $("kids").addEventListener("change", () => {
     $("kidsRating").hidden = !$("kids").checked;
@@ -866,8 +877,7 @@
       kids_ok: $("kids").checked
         ? { age: Number($("kidAge").value), importance: importance("kidsImp") }
         : null,
-      keywords: checked("keyword"),
-      keyword_importance: importance("keywordImp"),
+      keywords: Object.fromEntries(checked("keyword").map(k => [k, importance("kwImp-" + k)])),
       from: { name: fromOption.textContent, lat, lon },
       modes: checked("mode"),
     };
