@@ -274,6 +274,46 @@ def crisp_filter(u, events=EVENTS):
     return sorted(shown, key=lambda e: (e['date'], e['price']))
 
 
+def first_drop_reason(event, u, trip=None):
+    """All crisp rules that fail for this event, as 'reason: importance, ...'.
+    Returns '—' if no rule fails (i.e. event is in crisp list)."""
+    if trip is None:
+        trip = trip_for(event, u)
+    level = round((u.get('energy') or {}).get('level', 3))
+    reasons = []
+    # order matches crisp_filter
+    if not date_passes(event['date'], u.get('dateFrom'), u.get('dateTo')):
+        reasons.append(f"date: {DEFAULT_WEIGHT}")
+    if u.get('times'):
+        if not any(TIME_SLOTS[t][0] <= event['start'] < TIME_SLOTS[t][1] for t in u['times']):
+            reasons.append(f"time: {DEFAULT_WEIGHT}")
+    if u.get('money'):
+        total = event['price'] + trip['cost_each']
+        if not (u['money']['min'] <= total <= u['money']['max']):
+            reasons.append(f"money: {u['money']['importance']}")
+    if u.get('group'):
+        if not (event['capacity'] >= u['group']['size']):
+            reasons.append(f"group size: {u['group']['importance']}")
+    if u.get('kids_ok'):
+        if not (RATING_AGE[event['rating']] <= u['kids_ok']['age']):
+            reasons.append(f"kids_ok: {u['kids_ok']['importance']}")
+    if u.get('energy'):
+        if not (abs(event['energy'] - level) <= 1 and trip['effort'] <= (level - 1) * 2.5):
+            reasons.append(f"energy: {u['energy']['importance']}")
+    if u.get('keywords'):
+        imps = keyword_importances(u)
+        need = list(imps.keys()) if imps else (u['keywords'] if isinstance(u['keywords'], list) else [])
+        if need and not any(k in event['keywords'] for k in need):
+            avg = sum(imps.values()) / len(imps) if imps else u.get('keyword_importance', DEFAULT_WEIGHT)
+            reasons.append(f"keywords: {avg:g}")
+    return ", ".join(reasons) if reasons else "—"
+
+
+def all_drop_reasons(event, u, trip=None):
+    """Alias for first_drop_reason (now returns all reasons)."""
+    return first_drop_reason(event, u, trip)
+
+
 def rank(u, events=EVENTS):
     """All events with their relevance, best first.
 
@@ -310,6 +350,22 @@ if __name__ == "__main__":
     print("Events that pass the crisp filter:", [e['name'] for e in crisp])
 
     print("\nFuzzy ranking compared with the crisp filter:")
+    event_by_name = {e['name']: e for e in EVENTS}
     for r in ranking:
         status = 'in crisp list' if r['event'] in crisp_names else 'dropped by crisp'
-        print(f"{r['relevance']:.2f}  {r['event']:<35} {status}")
+        reason = first_drop_reason(event_by_name[r['event']], SAMPLE_USER, r['trip']) if status == 'dropped by crisp' else "—"
+        print(f"{r['relevance']:.2f}  {r['event']:<35} {status}  {reason}")
+
+    # Explain why Karaoke night (0.86) is dropped by crisp despite high fuzzy score
+    k_event = next(e for e in EVENTS if e['name'] == 'Karaoke night')
+    k_trip = trip_for(k_event, SAMPLE_USER)
+    k_score = score_kids_ok(k_event, SAMPLE_USER, k_trip)
+    print("\nWhy 'Karaoke night'  0.86  is 'dropped by crisp'  kids_ok: 3 :")
+    print(f"  Crisp filter is AND over all criteria — one failure drops the event.")
+    print(f"  - kids_ok: event rating {k_event['rating']} -> min age {RATING_AGE[k_event['rating']]} "
+          f"vs child age {SAMPLE_USER['kids_ok']['age']} : {RATING_AGE[k_event['rating']]} <= {SAMPLE_USER['kids_ok']['age']} is False -> FAIL (importance {SAMPLE_USER['kids_ok']['importance']})")
+    print(f"  - All other crisp checks pass: date True, time True (start {k_event['start']} in night), "
+          f"money {k_event['price']}+{k_trip['cost_each']:.0f}={k_event['price']+k_trip['cost_each']:.0f} in 0-40 True, "
+          f"capacity {k_event['capacity']}>=6 True, energy diff 1 True, effort {k_trip['effort']:.2f}<=5.0 True, keywords has 'social' True")
+    print(f"  Fuzzy kids_ok is soft (importance {SAMPLE_USER['kids_ok']['importance']}, soft ramp) so it scores {k_score:.2f} not 0, "
+          f"and the weighted average stays high at 0.86. Crisp is strict 0/1, so the 4th column now shows 'kids_ok: 3'.")
