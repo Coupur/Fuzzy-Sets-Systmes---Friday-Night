@@ -244,6 +244,35 @@ def relevance(event, u, trip=None):
     weights = [weight(k, u, s) for k, s in scores.items()]
     return weighted_average(list(scores.values()), weights), scores
 
+TIME_SLOTS = {'early evening': (15, 18), 'evening': (18, 21), 'night': (21, 24)}   # start hours
+
+def crisp_filter(u, events=EVENTS):
+    """Crisp baseline: every wish is a yes/no rule, an event is shown only if ALL rules pass.
+    Returns the events sorted by date and price since there is no ranking."""
+    shown = []
+    for e in events:
+        if not date_passes(e['date'], u.get('dateFrom'), u.get('dateTo')):
+            continue
+        trip = trip_for(e, u)
+        level = round((u.get('energy') or {}).get('level', 3))
+        ok = True
+        if u.get('times'):
+            ok &= any(TIME_SLOTS[t][0] <= e['start'] < TIME_SLOTS[t][1] for t in u['times'])
+        if u.get('money'):
+            ok &= u['money']['min'] <= e['price'] + trip['cost_each'] <= u['money']['max']
+        if u.get('group'):
+            ok &= e['capacity'] >= u['group']['size']
+        if u.get('kids_ok'):
+            ok &= RATING_AGE[e['rating']] <= u['kids_ok']['age']
+        if u.get('energy'):
+            ok &= abs(e['energy'] - level) <= 1         # event energy at most 1 level away
+            ok &= trip['effort'] <= (level - 1) * 2.5   # trip not harder than my energy
+        if u.get('keywords'):           # must have at least one selected keyword
+            ok &= any(k in e['keywords'] for k in u['keywords'])
+        if ok:
+            shown.append(e)
+    return sorted(shown, key=lambda e: (e['date'], e['price']))
+
 
 def rank(u, events=EVENTS):
     """All events with their relevance, best first.
@@ -266,7 +295,21 @@ def rank(u, events=EVENTS):
 
 # Run this file on its own to test it:  python Fuzzy/fionas_part.py
 if __name__ == "__main__":
-    for r in rank(SAMPLE_USER):
+    ranking = rank(SAMPLE_USER)
+    # fuzzy ranking
+    for r in ranking:
         scores = "  ".join(f"{k} {v:.2f}" for k, v in r.items()
                            if k not in ('event', 'relevance', 'total_cost', 'trip'))
         print(f"{r['relevance']:.2f}  {r['event']:<22} {scores}  ({r['trip']['mode']}, CHF {r['total_cost']})")
+
+    # comparison with crisp filter
+    crisp = crisp_filter(SAMPLE_USER)
+    crisp_names = {e['name'] for e in crisp}
+    print("\nNumber of events the crisp filter lets through:", len(crisp))
+    print("Number of events the fuzzy system ranks:", len(ranking))
+    print("Events that pass the crisp filter:", [e['name'] for e in crisp])
+
+    print("\nFuzzy ranking compared with the crisp filter:")
+    for r in ranking:
+        status = 'in crisp list' if r['event'] in crisp_names else 'dropped by crisp'
+        print(f"{r['relevance']:.2f}  {r['event']:<35} {status}")
