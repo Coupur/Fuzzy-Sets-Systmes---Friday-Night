@@ -304,13 +304,13 @@ EVENTS = [
 
 # Example of what the user answers look like (same shape as the JSON from filters.html)
 SAMPLE_USER = dict(
-    energy=dict(level=3, word='okay', importance=5),
+    energy=dict(level=3, word='okay', importance=7),
     times=['evening', 'night'],
     dateFrom='2026-11-15', dateTo='2026-11-30',
-    money=dict(max=40, min=0, importance=4),
-    group=dict(size=6, importance=4),
+    money=dict(max=40, min=0, importance=3),
+    group=dict(size=6, importance=3),
     kids_ok=dict(rating='PG', age=10, importance=3),   # None if no kids come (age: for Fiona's rank)
-    keywords={'social': 5, 'quiet': 5},   # {keyword: importance 0-10}, {} if no keywords are selected
+    keywords={'social': 3, 'quiet': 7},   # {keyword: importance 0-10}, {} if no keywords are selected
     modes=['walk', 'public'],
 )
 
