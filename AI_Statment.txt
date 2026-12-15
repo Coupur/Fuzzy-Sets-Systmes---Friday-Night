@@ -1,0 +1,3 @@
+We used AI to help implement code. We did not let AI think for us but used it after understanding and fully detailing the project. The main idea of the project was created by us. Visualizations and UI elements were assisted with AI and a ad-hoc baseline crisp and search features were made with AI. Maybe we should have used it to help us flesh out our evaluation idea as we missed a baseline model to interact with.
+
+All slides, documentation, and forms were handmade.
